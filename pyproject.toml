@@ -2,7 +2,7 @@
 name = "swarm"
 version = "0.1.0"
 description = "Swarm — two thousand builders on the floor."
-requires-python = "==3.12.*"
+requires-python = ">=3.12"
 dependencies = [
     "pyyaml>=6.0,<7.0",
     "fastapi>=0.115,<0.116",

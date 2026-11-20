@@ -15,7 +15,7 @@ Most customer simulations are a chat window with twelve hand-written personas. S
 
 ## Quickstart
 
-### Python 3.12
+### Python 3.12+
 
 ```bash
 git clone https://github.com/assafbar2/swarm.git

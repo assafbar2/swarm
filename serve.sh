@@ -3,24 +3,24 @@
 # No sqlite → /setup. Do not auto-hatch.
 set -e
 cd "$(dirname "$0")"
-want="$(tr -d '[:space:]' < .python-version)"
-is_want() {
-  "$1" -c "import sys; sys.exit('%d.%d' % sys.version_info[:2] != '$want')" 2>/dev/null
+min_ver="$(tr -d '[:space:]' < .python-version)"
+is_ok() {
+  "$1" -c "import sys; want=tuple(int(x) for x in '$min_ver'.split('.')[:2]); sys.exit(0 if sys.version_info[:2] >= want else 1)" 2>/dev/null
 }
-if [ -d .venv ] && ! is_want .venv/bin/python; then
-  echo "The .venv is not Python $want. Rebuilding it."
+if [ -d .venv ] && ! is_ok .venv/bin/python; then
+  echo "The .venv is older than Python $min_ver. Rebuilding it."
   rm -rf .venv
 fi
 if [ ! -d .venv ]; then
   py=""
-  for c in "python$want" python3; do
-    if command -v "$c" >/dev/null 2>&1 && is_want "$c"; then
+  for c in python3 "python$min_ver" python3.14 python3.13 python3.12; do
+    if command -v "$c" >/dev/null 2>&1 && is_ok "$c"; then
       py="$c"
       break
     fi
   done
   if [ -z "$py" ]; then
-    echo "Swarm needs Python $want. Install it (Mac: brew install python@$want), or run with Docker: docker compose up" >&2
+    echo "Swarm needs Python $min_ver+. Install it (Mac: brew install python), or run with Docker: docker compose up" >&2
     exit 1
   fi
   "$py" -m venv .venv
