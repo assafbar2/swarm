@@ -1,0 +1,17 @@
+# Hats — jobs on the floor. Filters the action list.
+# id is stable. label is what the floor shows.
+
+schema_version: 1
+default: product
+
+hats:
+  - id: product
+    label: Product
+  - id: eng
+    label: Engineering
+  - id: cs
+    label: Customer success
+  - id: pricing
+    label: Business Ops
+  - id: marketing
+    label: Marketing

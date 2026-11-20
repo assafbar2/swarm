@@ -1,0 +1,12 @@
+schema_version: 1
+# Catalog-specific rejects. Generic hard nos stay in the engine:
+# 23+boss, 23+staff, founder+junior, trying+enterprise, self_hosted+developer, gone with empty memory.
+rejects:
+  - id: mcp-hobby-new
+    using: ai.mcp
+    shop: hobby
+    tenure_lt: 2
+  - id: session-india-corporate
+    using_signal: session.web
+    geo: india
+    shop: corporate

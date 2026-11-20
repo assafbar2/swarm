@@ -1,0 +1,8 @@
+# Swarm v0. Stack is locked in docs/v0.md.
+fastapi>=0.115,<0.116
+uvicorn[standard]>=0.34,<0.35
+pyyaml>=6.0,<7.0
+pydantic>=2.9,<3.0
+python-multipart>=0.0.9
+pytest>=8
+httpx>=0.27

@@ -1,0 +1,37 @@
+schema_version: 1
+first:
+  us: [Matt, Maya, Jordan, Chris, Alex, Sam, Riley, Taylor, Priya, Luis, Keisha, Noah, Emma, Dev, Avery, Casey, Morgan, Quinn, Harper, Reese, Drew, Skyler, Jamie, Cameron, Blake, Hayden, Rowan, Parker, Finley, Sage, Elliot, Dana, Kendall, Marley, Nico, Sydney, Peyton]
+  europe: [Łukasz, Nina, Jonas, Claire, Marta, Felix, Siobhan, Hugo, Ines, Tomas, Greta, Omar, Anika, Piotr, Elise, Nils, Chiara, Levente, Aisha, Soren, Brigitte, Matej, Ioana, Helene, Rasmus, Freya, Daan, Klara, Yusuf, Petra]
+  india: [Priya, Radhika, Arjun, Neha, Rahul, Ananya, Vikram, Sana, Karthik, Meera, Aditya, Isha, Rohan, Divya, Aisha, Nikhil, Kavya, Sameer, Tanvi, Harsh, Pooja, Varun, Nandini, Kiran, Deepak, Shreya, Aman, Leela, Vivek, Ritu]
+  latam: [Diego, Camila, Mateo, Valentina, Lucas, Sofia, João, Lucia, Andres, Mariana, Felipe, Ana, Gabriela, Rafael, Isabella, Thiago, Paula, Nicolas, Elena, Bruno, Carla, Santiago, Beatriz, Miguel]
+  east_asia: [Yuki, Min, Wei, Hana, Kenji, Soo, Mei, Hiro, Jin, Aya, Chen, Nari, Sora, Jisoo, Haruto, Linh, Dawei, Eunji, Ren, Mai, Hao, Yuna, Takumi, Hyejin]
+last:
+  us: [Chen, Patel, Nguyen, Brooks, Garcia, Kim, Walsh, Johnson, Reed, Singh, Martinez, Cole, Alvarez, Bennett, Ortiz, Hughes, Ramirez, Powell, Torres, Foster, Flores, Price, Washington, Sullivan, Russell, Jenkins, Hayes, Sanders]
+  europe: [Kowalski, Berg, Rossi, Novak, Weber, O'Neill, Dumont, Silva, Nagy, Andersen, Johansson, Dubois, Nowak, Costa, Lindqvist, Papadopoulos, Nielsen, Bianchi, Popescu, Keller, Varga, Larsen, Hofmann, Moreau]
+  india: [Sharma, Iyer, Nair, Gupta, Reddy, Khan, Banerjee, Mehta, Pillai, Desai, Patel, Joshi, Rao, Chatterjee, Menon, Kapoor, Agarwal, Krishnan, Bhat, Singh, Mukherjee, Naidu, Chawla, Kulkarni]
+  latam: [Silva, Garcia, Santos, Lopez, Costa, Fernandez, Rojas, Mendes, Herrera, Castro, Vargas, Pereira, Ramirez, Oliveira, Morales, Diaz, Souza, Romero]
+  east_asia: [Park, Tanaka, Wang, Sato, Kim, Lin, Nakamura, Choi, Yamamoto, Huang, Suzuki, Li, Ito, Zhang, Takahashi, Chen, Wu, Kobayashi]
+origins:
+  - "Stuck the product on a {fw} app {when} because {why}."
+  - "A teammate added it. {when} I was the one who actually opened it."
+  - "We were drowning. {why}. The product was the first thing that grouped it."
+  - "Copied the wizard into {fw} {when}. Didn't think about it again until it paged me."
+  - "Tried a rival vendor, kept this for the stack traces. {when}."
+whens:
+  trying: ["last month", "two weeks ago", "this sprint"]
+  in: ["a year ago", "three years back", "after the last big outage"]
+  pissed: ["ages ago — before they changed the bill", "back when it was simple"]
+  gone: ["years ago", "in another job, then we brought it here, then we left"]
+whys:
+  - "prod was 500ing on a Friday"
+  - "the mobile crash rate went stupid"
+  - "nobody could repro the bug"
+  - "PagerDuty was a joke without a stack trace"
+  - "Twitter said so"
+  - "the last shop used it"
+hat_briefs:
+  product: "Desk: {trying} still trying · {coder} ICs · {ai_n} on Autofix · {session_n} have session replay"
+  eng: "{python_n} Python · {hosted} self-hosted · {saas} SaaS"
+  cs: "{pissed} pissed · {near_pct}% near the limit · {spiked_pct}% spiked"
+  pricing: "{developer} on developer · {founder} founders · {session_n} still have session replay"
+  all: "{trying} trying · {pissed} pissed · {coder} ICs · {python_n} Python"

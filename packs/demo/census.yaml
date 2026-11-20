@@ -1,0 +1,237 @@
+# =============================================================================
+# SWARM CENSUS FILE — hatch reads this shape only.
+# =============================================================================
+# This is the sample. Setup: download it, edit the numbers, upload it.
+# Or answer the setup questions; those write a file that looks like this.
+#
+# Required top level: schema_version (4), n, waterfall.
+# Required steps, in this order: geo, seat, shop, age, seniority, education,
+# plan, deployment, motion, framework, stage, quota_posture.
+#
+# Each step is P(this | parents). Independent margins are a lie:
+# "10% self-hosted" × "18% founder" × "22% India" is not a person.
+#
+# p keys: exact "parent|parent", then wildcards ("*|coder", "us|*"), then
+# _default. Weights are relative; they do not have to sum to 100.
+#
+# Allowed values: see schema/census.md. Do not invent geos here without
+# flavor names. Do not add real customer names — this file is quotas only.
+#
+# Comments below are recommended. Leave them. They are how ops argues
+# with the mix. Delete them and you are back to vibes.
+# =============================================================================
+
+n: 2000
+schema_version: 4
+note: "Sample builders-in-production mix. Authored waterfall — not a customer export. Joints should read as a real audience: US founder-heavy, India IC + corporate, Europe self-hosts more."
+
+waterfall:
+  # 1. Where they live
+  - field: geo
+    p:
+      us: 36
+      europe: 22
+      india: 22
+      latam: 10
+      east_asia: 10
+
+  # 2. THEN seat | geo
+  # Americas: mostly founders. APAC: almost all ICs. EMEA: mixed.
+  - field: seat
+    given: [geo]
+    p:
+      us: { founder: 60, coder: 30, boss: 10 }
+      latam: { founder: 52, coder: 38, boss: 10 }
+      europe: { coder: 70, founder: 18, boss: 12 }
+      india: { coder: 94, founder: 2, boss: 4 }
+      east_asia: { coder: 92, founder: 4, boss: 4 }
+
+  # 3. THEN shop | geo, seat  (founders don't sit inside corporates)
+  - field: shop
+    given: [geo, seat]
+    p:
+      "*|founder": { startup: 72, hobby: 20, agency: 8, corporate: 0 }
+      "*|boss": { corporate: 62, startup: 22, agency: 12, hobby: 4 }
+      us|coder: { startup: 46, corporate: 28, hobby: 14, agency: 12 }
+      latam|coder: { startup: 42, corporate: 22, hobby: 22, agency: 14 }
+      europe|coder: { corporate: 40, startup: 38, agency: 12, hobby: 10 }
+      india|coder: { corporate: 64, startup: 26, agency: 7, hobby: 3 }
+      east_asia|coder: { startup: 44, corporate: 32, hobby: 12, agency: 12 }
+      _default: { startup: 42, corporate: 32, hobby: 14, agency: 12 }
+
+  # 4. THEN age | seat
+  - field: age
+    given: [seat]
+    p:
+      founder: { "23": 26, "30": 52, "40": 20, "55": 2 }
+      coder: { "23": 32, "30": 38, "40": 22, "55": 8 }
+      boss: { "23": 0, "30": 16, "40": 54, "55": 30 }
+
+  # 5. THEN seniority | age, seat
+  - field: seniority
+    given: [age, seat]
+    p:
+      "23|coder": { junior: 58, mid: 38, senior: 4, staff: 0 }
+      "23|founder": { mid: 50, senior: 50, junior: 0, staff: 0 }
+      "30|coder": { junior: 18, mid: 48, senior: 28, staff: 6 }
+      "30|founder": { mid: 40, senior: 50, staff: 10, junior: 0 }
+      "30|boss": { mid: 30, senior: 55, staff: 15, junior: 0 }
+      "40|coder": { junior: 4, mid: 28, senior: 48, staff: 20 }
+      "40|founder": { senior: 55, staff: 35, mid: 10, junior: 0 }
+      "40|boss": { senior: 45, staff: 40, mid: 15, junior: 0 }
+      "55|coder": { junior: 0, mid: 12, senior: 48, staff: 40 }
+      "55|founder": { senior: 40, staff: 50, mid: 10, junior: 0 }
+      "55|boss": { senior: 35, staff: 50, mid: 15, junior: 0 }
+      _default: { junior: 22, mid: 40, senior: 28, staff: 10 }
+
+  # 6. THEN education | age
+  - field: education
+    given: [age]
+    p:
+      "23": { bootcamp: 38, self_taught: 32, cs_degree: 24, other: 6 }
+      "30": { bootcamp: 18, self_taught: 28, cs_degree: 46, other: 8 }
+      "40": { bootcamp: 8, self_taught: 24, cs_degree: 58, other: 10 }
+      "55": { bootcamp: 3, self_taught: 18, cs_degree: 68, other: 11 }
+
+  # 7. THEN plan | shop, seat
+  - field: plan
+    given: [shop, seat]
+    p:
+      "hobby|*": { developer: 78, team: 22, business: 0, enterprise: 0 }
+      "startup|founder": { developer: 8, team: 70, business: 20, enterprise: 2 }
+      "startup|coder": { developer: 18, team: 62, business: 18, enterprise: 2 }
+      "startup|boss": { developer: 4, team: 50, business: 38, enterprise: 8 }
+      "corporate|coder": { developer: 4, team: 30, business: 44, enterprise: 22 }
+      "corporate|boss": { developer: 0, team: 18, business: 48, enterprise: 34 }
+      "agency|*": { developer: 12, team: 58, business: 26, enterprise: 4 }
+      _default: { developer: 18, team: 48, business: 24, enterprise: 10 }
+
+  # 8. THEN deployment | geo, plan
+  # NA mostly SaaS. EMEA self-hosts a lot. Developer plan never self-hosts.
+  - field: deployment
+    given: [geo, plan]
+    p:
+      "*|developer": { saas: 100, self_hosted: 0 }
+      "us|*": { saas: 85, self_hosted: 15 }
+      "latam|*": { saas: 88, self_hosted: 12 }
+      "europe|*": { saas: 60, self_hosted: 40 }
+      "india|*": { saas: 92, self_hosted: 8 }
+      "east_asia|*": { saas: 72, self_hosted: 28 }
+      _default: { saas: 88, self_hosted: 12 }
+
+  # 9. THEN motion | plan
+  - field: motion
+    given: [plan]
+    p:
+      developer: { self_serve: 98, sales_assisted: 2 }
+      team: { self_serve: 88, sales_assisted: 12 }
+      business: { self_serve: 45, sales_assisted: 55 }
+      enterprise: { self_serve: 8, sales_assisted: 92 }
+
+  # 10. THEN stack | geo, shop
+  - field: framework
+    given: [geo, shop]
+    p:
+      "india|corporate":
+        spring: 40
+        django: 22
+        express: 8
+        react: 8
+        next: 6
+        flask: 4
+        laravel: 4
+        rails: 3
+        fastapi: 3
+        vue: 2
+      "us|startup":
+        next: 22
+        react: 20
+        fastapi: 10
+        django: 8
+        express: 8
+        rails: 6
+        flutter: 6
+        vue: 6
+        flask: 4
+        unity: 4
+        laravel: 4
+        spring: 2
+      "*|corporate":
+        spring: 16
+        django: 14
+        rails: 12
+        react: 10
+        next: 10
+        express: 8
+        laravel: 8
+        fastapi: 8
+        flask: 6
+        vue: 4
+        flutter: 2
+        unity: 2
+      "*|hobby":
+        next: 24
+        react: 20
+        unity: 12
+        flask: 10
+        express: 8
+        django: 8
+        flutter: 8
+        vue: 6
+        rails: 4
+      "*|agency":
+        next: 16
+        react: 16
+        laravel: 12
+        rails: 10
+        django: 10
+        express: 10
+        vue: 8
+        fastapi: 6
+        flutter: 6
+        spring: 4
+        flask: 2
+      "*|startup":
+        next: 18
+        react: 18
+        fastapi: 10
+        django: 10
+        express: 8
+        rails: 6
+        vue: 6
+        flutter: 6
+        flask: 6
+        laravel: 6
+        spring: 4
+        unity: 2
+      _default:
+        react: 16
+        next: 12
+        django: 10
+        express: 8
+        spring: 8
+        fastapi: 8
+        rails: 8
+        vue: 6
+        laravel: 6
+        flask: 4
+        flutter: 6
+        unity: 4
+
+  # 11. THEN life stage | plan
+  - field: stage
+    given: [plan]
+    p:
+      developer: { trying: 32, in: 48, pissed: 12, gone: 8 }
+      team: { trying: 14, in: 66, pissed: 12, gone: 8 }
+      business: { trying: 8, in: 70, pissed: 14, gone: 8 }
+      enterprise: { trying: 0, in: 78, pissed: 14, gone: 8 }
+
+  # 12. THEN quota posture | stage
+  - field: quota_posture
+    given: [stage]
+    p:
+      trying: { headroom: 78, near_limit: 18, spiked_recently: 4 }
+      in: { headroom: 58, near_limit: 32, spiked_recently: 10 }
+      pissed: { headroom: 18, near_limit: 42, spiked_recently: 40 }
+      gone: { headroom: 30, near_limit: 30, spiked_recently: 40 }

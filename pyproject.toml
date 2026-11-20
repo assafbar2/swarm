@@ -1,0 +1,31 @@
+[project]
+name = "swarm"
+version = "0.1.0"
+description = "Swarm — two thousand builders on the floor."
+requires-python = "==3.12.*"
+dependencies = [
+    "pyyaml>=6.0,<7.0",
+    "fastapi>=0.115,<0.116",
+    "uvicorn[standard]>=0.34,<0.35",
+    "pydantic>=2.9,<3.0",
+    "python-multipart>=0.0.9",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "httpx>=0.27"]
+
+[project.scripts]
+swarm = "swarm.cli:main"
+
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["swarm*"]
+
+[tool.setuptools.package-data]
+swarm = ["static/*", "setup.html"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -1,0 +1,892 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>Swarm — setup</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+<link rel="stylesheet" href="/static/linea.css" />
+<style>
+  :root {
+    --stroke: #ffffff40;
+    --ink: #ececf1;
+    --hot: #fbbf24;
+    --ok: #6ee7b7;
+  }
+  html, body { margin: 0; min-height: 100%; background: var(--bg); color: var(--ink); font: 18px/1.45 var(--hand); }
+  #wrap { max-width: 50em; margin: 0 auto; padding: 18px 22px 96px; }
+  #masthead { position: relative; height: 150px; margin: 0 -22px 6px; }
+  #masthead canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  h1 { font: 76px/1 var(--brush); letter-spacing: .01em; margin: 0; color: #fff; position: absolute; left: 22px; top: 10px; }
+  .lede { max-width: 44em; margin: 0 0 12px; font-size: 20px; color: #fff; }
+  .why { color: var(--mute); max-width: 44em; margin: 0 0 12px; }
+  .panel { border: 2.5px solid #fff; border-radius: 18px 14px 20px 16px; padding: 18px 22px; margin-top: 20px; background: var(--bg2); }
+  button, select, input[type="text"], input[type="number"], input[type="range"], textarea {
+    background: transparent; color: #fff; border: 2px solid #ffffffc0;
+    padding: 5px 12px; border-radius: var(--wobble); font: 17px/1.25 var(--hand);
+  }
+  select { background: var(--bg2); }
+  select option { background: var(--bg2); }
+  textarea { width: 100%; min-height: 8em; font: 12px/1.4 ui-monospace, monospace; box-sizing: border-box; border-radius: 10px; }
+  input[type="text"] { width: 100%; box-sizing: border-box; }
+  input[type="file"] { font: 16px var(--hand); color: var(--mute); }
+  button { cursor: pointer; }
+  button:hover { border-color: #fff; background: #ffffff14; }
+  button.primary { background: #fff; color: var(--bg); border-color: #fff; font: 22px/1.1 var(--brush); padding: 6px 18px; }
+  button.primary:hover { background: var(--hot); border-color: var(--hot); }
+  button:disabled { opacity: .4; cursor: default; }
+  label { display: block; margin: 14px 0 6px; color: var(--mute); font-size: 17px; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 14px; }
+  .err { color: #fb7185; margin-top: 10px; white-space: pre-wrap; }
+  .ok { color: var(--ok); }
+  a { color: var(--ok); text-underline-offset: 3px; }
+  .step { font: 26px/1.1 var(--brush); color: #fff; margin-bottom: 6px; }
+  .steps { display: block; width: 100%; height: 74px; margin: 0 0 8px; }
+  .card { border: 2px solid var(--stroke); border-radius: 14px; padding: 10px 12px; margin-top: 10px; }
+  .card .head { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .tiny { font-size: 16px; color: var(--mute); line-height: 1.4; }
+  .impact { display: grid; grid-template-columns: minmax(7em, 1fr) 4.8em 5.6em 4.8em; gap: 8px; align-items: center; font-size: 15px; margin-top: 6px; }
+  .impact-hd { color: var(--mute); font-size: 13px; letter-spacing: .06em; text-transform: uppercase; margin-top: 10px; }
+  .impact.impact-hd span:not(:first-child), .impact input[type="number"] { text-align: center; }
+  .impact input[type="number"] { width: 100%; box-sizing: border-box; padding: 3px 6px; }
+  .role { display: grid; grid-template-columns: 1.4em 1fr; gap: 10px; align-items: center; border: 2px solid var(--stroke); border-radius: 14px; padding: 8px 12px; margin-top: 8px; }
+  .role input[type="text"] { width: 100%; }
+  .checks { display: grid; gap: 6px; margin-top: 8px; }
+  .checks label { display: flex; gap: 8px; align-items: center; color: var(--ink); font-size: 17px; margin: 0; }
+  #building h2 { margin: 0 0 6px; font: 40px/1 var(--brush); color: #fff; font-weight: 400; }
+  #building .break { margin-top: 14px; }
+  #building .break h3 { margin: 0 0 2px; font: 24px/1 var(--brush); color: #fff; font-weight: 400; }
+  #building .break canvas { display: block; width: 100%; height: 132px; }
+  #building .break .list { font-size: 15px; color: var(--mute); }
+  pre { background: #000; border: 2px solid var(--stroke); border-radius: 10px; padding: 10px; overflow: auto; max-height: 280px; font-size: 12px; color: var(--mute); }
+  .region { border: 2px solid var(--stroke); border-radius: 14px 18px 12px 16px; padding: 12px 16px; margin-top: 12px; }
+  .region h3 { margin: 0 0 4px; font: 24px/1.1 var(--brush); color: #fff; font-weight: 400; }
+  details { margin-top: 12px; }
+  details summary { cursor: pointer; color: var(--ok); }
+  .ways { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 12px; }
+  .way { border: 2.5px solid #fff; border-radius: 16px 12px 18px 14px; padding: 0 14px 14px; display: flex; flex-direction: column; background: var(--bg); }
+  .way h2 { margin: -2px -14px 10px; padding: 8px 14px 6px; font: 26px/1.05 var(--brush); font-weight: 400; color: #fff; border-radius: 14px 10px 0 0; }
+  .way:nth-child(1) h2 { background: var(--green); }
+  .way:nth-child(2) h2 { background: var(--yellow); color: var(--bg); }
+  .way:nth-child(3) h2 { background: var(--blue); }
+  .way p { margin: 0 0 12px; color: var(--mute); font-size: 16px; line-height: 1.4; flex: 1; }
+  .way .row { margin-top: 0; }
+  @media (max-width: 760px) { .ways { grid-template-columns: 1fr; } }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+<div id="wrap">
+  <div id="masthead"><canvas id="masthead-art" aria-hidden="true"></canvas><h1>Swarm</h1></div>
+  <p class="lede">Swarm is for companies that sell to people who build — software, hardware, infrastructure, the ones who live in production. Cloudflare, Vercel, Linear, the next one like them. Not a chatbot of twelve personas. A floor of synthetic customers and prospects, sized to your actual audience, shaped like the mix your ops team would recognize.</p>
+  <p class="why">You already know those customers. This floor <i>is</i> that audience: the people who pay you, and the ones you still want. You describe the product you built for them, where they sit, who buys, what goes well and what goes badly. They appear. Then you try a decision. Some increase usage. Some tell a peer. Some freeze spend. Some churn. Setup takes a few minutes. No model. Hatch never calls one.</p>
+  <p class="why">You are not here to discover who they are. The sim tests what they do when you ship, change a price, or go down for ninety minutes.</p>
+  <div class="panel" id="paths">
+    <p class="tiny" style="margin-top:0">Three ways in. Same result: a census file you can argue with, then a floor of that audience.</p>
+    <div class="ways">
+      <div class="way">
+        <h2>Answer questions</h2>
+        <p>Nine questions. About five minutes. You say how many customers you actually have, and what the mix breaks out by. Swarm mints a smaller crowd that keeps that mix — a few hundred to two thousand, not a copy of the CRM.</p>
+        <button type="button" id="path-q" class="primary">Answer the questions</button>
+      </div>
+      <div class="way">
+        <h2>Upload a file</h2>
+        <p>The same census the questions write. Download the sample, edit the numbers with your ops team, and send it back. A broken file is refused with a line number — we will not hatch garbage.</p>
+        <button type="button" id="path-u">Upload a census file</button>
+      </div>
+      <div class="way">
+        <h2>Load a sample</h2>
+        <p>A finished census for a mid-size global mix of builders in production. Hatch it as-is, or edit after. This file’s headcount belongs to that mix. It is not Swarm’s number.</p>
+        <div class="row" style="margin-top:0">
+          <button type="button" id="path-quick" class="primary">Jump into 2,000-builder demo</button>
+          <button type="button" id="path-s">Load the sample</button>
+          <a href="/setup/census.sample" download="census.sample.yaml">Download the sample</a>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="panel" id="q" hidden></div>
+  <div class="panel" id="u" hidden>
+    <p class="tiny" style="margin-top:0"><button type="button" id="back-paths-u">Different way in</button></p>
+    <p class="tiny">Upload is the same census the questions write. Download the sample, edit it, send it back. Format is required: YAML of this shape, not a spreadsheet and not a CRM export.</p>
+    <div class="row">
+      <a href="/setup/census.sample" download="census.sample.yaml">Download the sample</a>
+      <a href="/setup/census.format">Census format instructions</a>
+      <a href="/setup/hats.sample">hats.yaml</a>
+      <a href="/setup/moves.sample">moves.yaml</a>
+    </div>
+    <details>
+      <summary>What the file must contain</summary>
+      <p class="tiny">Top level: <code>schema_version: 4</code>, <code>n</code> (how many people this mix mints), and <code>waterfall</code>. Waterfall order is fixed: geo → seat → shop → age → seniority → education → plan → deployment → motion → framework → stage → quota_posture. Weights are relative; they do not have to sum to 100. Full contract: <a href="/setup/census.format">census format</a>.</p>
+    </details>
+    <label>census.yaml</label>
+    <input type="file" id="census-file" accept=".yaml,.yml" />
+    <label>hats.yaml (optional — the jobs on the floor)</label>
+    <input type="file" id="hats-file" accept=".yaml,.yml" />
+    <label>moves.yaml (optional — the actions on the floor)</label>
+    <input type="file" id="moves-file" accept=".yaml,.yml" />
+    <div class="row">
+      <button type="button" class="primary" id="upload-go">Upload</button>
+    </div>
+  </div>
+  <div class="panel" id="s" hidden>
+    <p class="tiny" style="margin-top:0"><button type="button" id="back-paths-s">Different way in</button></p>
+    <p class="tiny">This sample is one audience: builders who live in production, sold worldwide. This file mints 2,000 people because that is a good sim of <i>this</i> mix, not because Swarm is always two thousand. Loading copies the file into your pack. It does not hatch until you say so.</p>
+    <div class="row">
+      <button type="button" class="primary" id="sample-go">Load this sample into the pack</button>
+      <a href="/setup/census.sample" download="census.sample.yaml">Download the sample</a>
+      <a href="/setup/census.format">Format instructions</a>
+    </div>
+  </div>
+  <div class="panel" id="hatch-box">
+    <p class="tiny" style="margin-top:0"><b>Hatch</b> means mint the people. Swarm reads the census file and draws that many synthetic customers from the mix: region first, then who buys, company size, plan, how they host. They are not a prompt. Age, seniority, education, and the languages they type stay in that file on purpose, so you do not get a twenty-three-year-old staff founder on Enterprise Unity. Edit the YAML if you need those joints.</p>
+    <label>Seed — the starting number for the random draw</label>
+    <input type="number" id="seed" value="1" min="0" />
+    <p class="tiny">Same file and the same seed hatch the same people. A different seed keeps the mix and gives you different people.</p>
+    <div class="row">
+      <button type="button" class="primary" id="hatch">Hatch this mix</button>
+      <a href="/">Back to the floor</a>
+    </div>
+  </div>
+  <div class="panel" id="building" hidden>
+    <h2>Building the floor</h2>
+    <p class="tiny" id="building-why" style="margin-top:0"></p>
+    <div id="building-breakout"></div>
+    <p class="tiny" id="building-status">Minting people from the mix you described.</p>
+    <div class="row">
+      <button type="button" class="primary" id="building-go" hidden>Walk onto the floor</button>
+    </div>
+  </div>
+  <p class="err" id="err"></p>
+  <p class="ok" id="ok"></p>
+</div>
+<script src="/static/lalinea.js"></script>
+<script src="/static/linea-layout.js"></script>
+<script>
+const MOTION = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : { matches: false };
+const STRIP_COLORS = ["#1f5fe0", "#16a34a", "#eab308", "#e0372b", "#7c3aed", "#f97316", "#0d9488", "#db2777"];
+function fitCanvas(el, h) {
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  const w = el.clientWidth || el.parentNode.clientWidth || 700;
+  el.width = Math.round(w * dpr); el.height = Math.round(h * dpr);
+  const k = el.getContext("2d");
+  k.setTransform(dpr, 0, 0, dpr, 0, 0);
+  k.lineJoin = k.lineCap = "round";
+  return { k, w, h };
+}
+// Reveal a drawing left to right with Cavandoli's hand at the tip.
+function drawIn(el, h, paint, ms, delay) {
+  const { k, w } = fitCanvas(el, h);
+  const dur = MOTION.matches ? 0 : ms;
+  const start = performance.now() + (MOTION.matches ? 0 : delay || 0);
+  const frame = (now) => {
+    const t = dur ? Math.max(0, Math.min(1, (now - start) / dur)) : 1;
+    k.clearRect(0, 0, w, h);
+    const x = -10 + (w + 20) * t;
+    k.save(); k.beginPath(); k.rect(0, 0, Math.max(0, x), h); k.clip();
+    paint(k, w, h);
+    k.restore();
+    if (t < 1) {
+      if (t > 0) { k.strokeStyle = "#fff"; k.lineWidth = 2.4; LL.hand(k, x, paint.lineY || h - 24, 0.62, "#0c0c10", 2.25, false, 200); }
+      requestAnimationFrame(frame);
+    }
+  };
+  requestAnimationFrame(frame);
+}
+function paintMasthead(k, w, h) {
+  const y = h - 26;
+  k.strokeStyle = "#fff"; k.lineWidth = 3;
+  k.beginPath(); k.moveTo(0, y);
+  const poses = [LL.POSE.trying, { legs: "stand", arms: "cheer" }, LL.POSE.in, { legs: "stand", arms: "shrug" }, LL.POSE.pissed, LL.POSE.gone];
+  const x0 = Math.min(w - 60, Math.max(340, w * 0.42));
+  poses.forEach((pose, i) => {
+    const x = x0 + i * Math.max(52, (w - x0 - 40) / poses.length);
+    if (x > w - 40) return;
+    k.lineTo(x, y);
+    LL.smooth(k, LL.place(LL.figure(pose), x, y, 64, 1), false);
+  });
+  k.lineTo(w, y); k.stroke();
+}
+paintMasthead.lineY = 124;
+function drawMasthead() {
+  const el = document.getElementById("masthead-art");
+  if (el) drawIn(el, 150, paintMasthead, 1600, 150);
+}
+function drawSteps(step, last) {
+  const el = document.getElementById("steps");
+  if (!el || !window.LL) return;
+  const { k, w, h } = fitCanvas(el, 74);
+  const y = h - 12, pad = 18, gap = (w - pad * 2) / last;
+  k.strokeStyle = "#fff"; k.lineWidth = 2.4;
+  k.beginPath(); k.moveTo(0, y);
+  for (let i = 1; i <= last; i++) {
+    const x = pad + (i - 0.5) * gap;
+    if (i === step) {
+      k.lineTo(x - 12, y);
+      LL.smooth(k, LL.place(LL.figure({ legs: "stride", arms: "swing", lean: 0.1 }), x - 12, y, 44, 1), false);
+    } else {
+      k.lineTo(x - 7, y); k.lineTo(x - 7, y - 20); k.lineTo(x + 7, y - 20); k.lineTo(x + 7, y);
+    }
+  }
+  k.lineTo(w, y); k.stroke();
+  k.font = '15px "Patrick Hand", system-ui, sans-serif'; k.textAlign = "center";
+  for (let i = 1; i <= last; i++) {
+    const x = pad + (i - 0.5) * gap;
+    k.fillStyle = i < step ? "#6ee7b7" : i === step ? "#fbbf24" : "#6b6b76";
+    if (i !== step) k.fillText(String(i), x, y - 26);
+  }
+}
+// One line per breakout: each slice is a loop on its own colour band, sign on its door.
+function stripPainter(items) {
+  const total = items.reduce((a, it) => a + (Number(it.n) || 0), 0) || 1;
+  const paint = (k, w, h) => {
+    const y = h - 26, door = 30, Hf = 28;
+    const usable = w - 16 - door * items.length;
+    let x = 8;
+    const spans = items.map((it, i) => {
+      const len = Math.max(8, usable * (Number(it.n) || 0) / total);
+      const s = { it, i, x, len, color: STRIP_COLORS[i % STRIP_COLORS.length] };
+      x += door + len;
+      return s;
+    });
+    k.lineCap = "round";
+    for (const s of spans) {
+      if (s.len < 12) continue;
+      k.strokeStyle = s.color; k.lineWidth = Hf * 1.45;
+      k.beginPath(); k.moveTo(s.x + door + 10, y - Hf * 0.46); k.lineTo(s.x + door + s.len - 10, y - Hf * 0.46); k.stroke();
+    }
+    k.strokeStyle = "#fff"; k.lineWidth = 2.2;
+    k.beginPath(); k.moveTo(0, y);
+    for (const s of spans) {
+      const a = s.x + 6, b = s.x + door - 6, top = y - Hf * 1.2;
+      k.lineTo(a, y); k.lineTo(a, top); k.lineTo(b, top); k.lineTo(b, y);
+    }
+    k.lineTo(w, y); k.stroke();
+    for (const s of spans) {
+      const count = Math.max(0, Math.floor((s.len - 8) / (Hf * 0.75)));
+      for (let j = 0; j < count; j++) {
+        const fx = s.x + door + 6 + j * (s.len - 12) / Math.max(1, count);
+        const spr = LL.sprite([LL.POSE.in, LL.POSE.trying, LL.POSE.in, LL.POSE.pissed][(j + s.i) % 4], Hf, 1, s.color, { lw: 2 });
+        k.drawImage(spr.canvas, fx - spr.ax, y - spr.ay, spr.w, spr.h);
+      }
+    }
+    k.font = '17px "Caveat Brush", "Patrick Hand", cursive';
+    let lastRight = -1e9, lift = 0;
+    for (const s of spans) {
+      const label = `${s.it.label} · ${Number(s.it.n || 0).toLocaleString()}`;
+      const tw = k.measureText(label).width + 16, th = 22;
+      const cx = s.x + door / 2;
+      let sx = Math.max(2, Math.min(w - tw - 2, cx - 10));
+      lift = sx < lastRight + 6 ? (lift ? 0 : 26) : 0;
+      const sy = y - Hf * 1.2 - 6 - th - lift;
+      k.fillStyle = s.color; k.strokeStyle = "#fff"; k.lineWidth = 2;
+      k.beginPath(); k.roundRect(sx, sy, tw, th, 7); k.fill(); k.stroke();
+      if (lift) { k.beginPath(); k.moveTo(cx, sy + th); k.lineTo(cx, y - Hf * 1.2); k.stroke(); }
+      k.fillStyle = LineLayout.inkOn(s.color); k.textAlign = "left"; k.textBaseline = "middle";
+      k.fillText(label, sx + 8, sy + th / 2 + 1);
+      k.textBaseline = "alphabetic";
+      lastRight = sx + tw;
+    }
+  };
+  paint.lineY = 132 - 26;
+  return paint;
+}
+const GEO = ["us", "europe", "india", "latam", "east_asia"];
+const GEO_LABEL = { us: "United States", europe: "Europe", india: "India", latam: "LatAm", east_asia: "East Asia" };
+const GEO_PRESETS = {
+  global: { us: 36, europe: 22, india: 22, latam: 10, east_asia: 10 },
+  "us-heavy": { us: 55, europe: 18, india: 12, latam: 8, east_asia: 7 },
+  "emea-heavy": { us: 18, europe: 48, india: 12, latam: 10, east_asia: 12 },
+};
+const HOME_ONE = {
+  us: { us: 84, europe: 6, india: 4, latam: 4, east_asia: 2 },
+  europe: { europe: 82, us: 8, india: 4, latam: 3, east_asia: 3 },
+  india: { india: 80, us: 8, europe: 6, east_asia: 4, latam: 2 },
+  latam: { latam: 78, us: 12, europe: 5, india: 3, east_asia: 2 },
+  east_asia: { east_asia: 80, us: 8, europe: 5, india: 5, latam: 2 },
+};
+const N_BY = {
+  "indie|one": 200, "indie|few": 300, "indie|global": 400,
+  "startup|one": 400, "startup|few": 800, "startup|global": 1200,
+  "midmarket|one": 800, "midmarket|few": 1200, "midmarket|global": 1600,
+  "enterprise|one": 1000, "enterprise|few": 1600, "enterprise|global": 2000,
+};
+const HAT_KINDS = ["product", "eng", "cs", "pricing", "marketing"];
+const ROLE_NAMES = { product: "Product", eng: "Engineering", cs: "Customer success", pricing: "Business Ops", marketing: "Marketing" };
+const SCALE_LABEL = {
+  indie: "independents and tiny teams",
+  startup: "startups and scale-ups",
+  midmarket: "mid-market companies",
+  enterprise: "global enterprises",
+};
+const SPREAD_LABEL = {
+  one: "mostly one market",
+  few: "a few regions",
+  global: "sold worldwide",
+};
+const SEAT_LABEL = { founder: "Founder", coder: "IC engineer", boss: "Boss" };
+const SHOP_LABEL = { hobby: "Hobby", startup: "Startup", corporate: "Corporate", agency: "Agency" };
+const PLAN_LABEL = { developer: "Developer (free)", team: "Team", business: "Business", enterprise: "Enterprise" };
+const Q_LAST = 9;
+let draft = null;
+const steps = { noun: "builder" };
+let qStep = 1;
+
+function $(id) { return document.getElementById(id); }
+function err(t) { $("err").textContent = t || ""; $("ok").textContent = ""; }
+function ok(t) { $("ok").textContent = t || ""; $("err").textContent = ""; }
+function simN(volume, spread) {
+  volume = Number(volume);
+  spread = spread || "global";
+  let base;
+  if (volume <= 250) base = Math.max(80, volume);
+  else if (volume <= 800) base = 300;
+  else if (volume <= 2000) base = 600;
+  else if (volume <= 5000) base = 1000;
+  else if (volume <= 10000) base = 1600;
+  else base = 2000;
+  if (spread === "one") base = Math.max(80, Math.round(base * 0.7));
+  else if (spread === "global" && volume >= 5000) base = Math.min(2000, Math.round(base * 1.15));
+  return Math.min(2000, Math.max(80, base));
+}
+function realVolume() {
+  const volSel = $("volume");
+  if (volSel) {
+    if (volSel.value === "custom") return Number($("volume-n") && $("volume-n").value) || 1200;
+    if (volSel.value) return Number(volSel.value);
+  }
+  if (steps.volume) return Number(steps.volume);
+  return null;
+}
+function chosenN() {
+  const spread = ($("spread") && $("spread").value) || steps.spread || "global";
+  const vol = realVolume();
+  if (vol) return simN(vol, spread);
+  const scale = ($("scale") && $("scale").value) || steps.scale || "startup";
+  return N_BY[scale + "|" + spread] || 1200;
+}
+function previewN() {
+  if (steps.volume || ($("volume") && $("volume").value)) return chosenN();
+  if (steps.scale || steps.spread) return chosenN();
+  if (draft && draft.n) return draft.n;
+  return chosenN();
+}
+function geoFrom(spread, home) {
+  home = home || "us";
+  if (spread === "one") return HOME_ONE[home] || HOME_ONE.us;
+  if (spread === "few") {
+    if (home === "europe") return GEO_PRESETS["emea-heavy"];
+    return GEO_PRESETS["us-heavy"];
+  }
+  return GEO_PRESETS.global;
+}
+function geoMix() {
+  if (steps.geo && typeof steps.geo === "object") return steps.geo;
+  if (steps.spread) return geoFrom(steps.spread, steps.home);
+  return (draft && draft.geo) || GEO_PRESETS.global;
+}
+function geoShare(k) {
+  const mix = geoMix();
+  const sum = GEO.reduce((a, g) => a + Number(mix[g] || 0), 0) || 1;
+  const pct = 100 * Number(mix[k] || 0) / sum;
+  const n = previewN();
+  return { pct, n: Math.round(n * pct / 100) };
+}
+function mixLine(row, labels) {
+  if (!row) return "the demo mix";
+  return Object.keys(row).map((k) => `${Math.round(row[k])}% ${labels[k] || k}`).join(", ");
+}
+function catalogPreview() {
+  const n = previewN();
+  return GEO.map((g) => {
+    const share = geoShare(g);
+    const seat = (steps.seat_by_geo && steps.seat_by_geo[g]) || (draft && draft.seat_by_geo && draft.seat_by_geo[g]);
+    const shop = (steps.shop_by_geo && steps.shop_by_geo[g]) || (draft && draft.shop_by_geo && draft.shop_by_geo[g]);
+    const plan = (steps.plan_by_geo && steps.plan_by_geo[g]) || (draft && draft.plan_by_geo && draft.plan_by_geo[g]);
+    const host = (steps.deployment && steps.deployment[g]) || (draft && draft.deployment && draft.deployment[g]);
+    return `<div class="region">
+      <h3>${GEO_LABEL[g]} — about ${share.n} people</h3>
+      <p class="tiny">Of those ${share.n}: ${mixLine(seat, SEAT_LABEL)}. They work at ${mixLine(shop, SHOP_LABEL)} shops. You sell them ${mixLine(plan, PLAN_LABEL)}. They host ${mixLine(host, { saas: "SaaS", self_hosted: "self-hosted" })}.</p>
+    </div>`;
+  }).join("");
+}
+function sizeLine() {
+  const n = previewN();
+  const vol = realVolume();
+  const segs = (steps.segments || ["geo", "seat", "shop", "plan"]).join(", ");
+  if (vol && vol !== n) {
+    return `You have about ${Number(vol).toLocaleString()} customers. This is a sim, so ${n.toLocaleString()} people will stand on this floor and keep that mix. Not a copy of the CRM. Breakout: ${segs}.`;
+  }
+  return `${n.toLocaleString()} people will stand on this floor — the sim size, not every account. The mix breaks out by ${segs}.`;
+}
+
+function showPath(which) {
+  $("paths").hidden = !!which;
+  $("q").hidden = which !== "q";
+  $("u").hidden = which !== "u";
+  $("s").hidden = which !== "s";
+  if (which === "q") renderQ();
+}
+$("path-q").onclick = () => showPath("q");
+$("path-u").onclick = () => showPath("u");
+$("path-s").onclick = () => showPath("s");
+$("back-paths-u").onclick = () => showPath(null);
+$("back-paths-s").onclick = () => showPath(null);
+
+function hatOptions(selected) {
+  const hats = steps.hats || (draft && draft.hats) || [];
+  const rows = hats.length ? hats : HAT_KINDS.map((id) => ({ id, label: ROLE_NAMES[id] || id }));
+  return rows.map((h) => {
+    const id = h.id || h;
+    const label = h.label || ROLE_NAMES[id] || id;
+    return `<option value="${id}" ${id === selected ? "selected" : ""}>${label}</option>`;
+  }).join("");
+}
+
+function roleLabel(h) {
+  if (h.label && h.label !== h.id) return h.label;
+  return ROLE_NAMES[h.id] || h.label || h.id;
+}
+
+function renderHats() {
+  const hats = steps.hats || (draft && draft.hats) || HAT_KINDS.map((id) => ({ id, label: ROLE_NAMES[id] }));
+  const def = steps.hat_default || (draft && draft.hat_default) || "product";
+  const rows = hats.map((h, i) => `
+    <div class="role" data-hat="${i}">
+      <input type="checkbox" data-k="keep" checked title="Keep this job" />
+      <input type="text" data-k="label" value="${roleLabel(h)}" />
+      <input type="hidden" data-k="id" value="${h.id || ""}" />
+    </div>`).join("");
+  const opts = hats.map((h) => {
+    const id = h.id || "";
+    return `<option value="${id}" ${id === def ? "selected" : ""}>${roleLabel(h)}</option>`;
+  }).join("");
+  return rows
+    + `<label>Who do you start as? You can switch later. This only filters which activities you see.</label>`
+    + `<select id="hat-start">${opts}</select>`
+    + `<div class="row"><button type="button" id="hat-add">Add a job</button></div>`;
+}
+
+function collectHats() {
+  const hats = [];
+  document.querySelectorAll("#q [data-hat]").forEach((el) => {
+    const keep = el.querySelector('[data-k="keep"]');
+    if (keep && !keep.checked) return;
+    let id = (el.querySelector('[data-k="id"]').value || "").trim();
+    const label = (el.querySelector('[data-k="label"]').value || id).trim();
+    if (!label) return;
+    if (!id) id = label.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "job";
+    hats.push({ id, label });
+  });
+  const sel = $("hat-start");
+  let hatDefault = (sel && sel.value) || "product";
+  if (!hats.some((h) => h.id === hatDefault)) hatDefault = (hats[0] && hats[0].id) || "product";
+  return { hats, hat_default: hatDefault };
+}
+
+function medianOf(b) {
+  if (b.median_pct != null) return Math.round(Number(b.median_pct));
+  const lo = Number(b.min_pct ?? 0);
+  const hi = Number(b.max_pct ?? 100);
+  return Math.round((lo + hi) / 2);
+}
+
+function renderMoves() {
+  const moves = steps.moves || (draft && draft.moves) || [];
+  return moves.map((m, i) => {
+    const camps = m.camps || [];
+    const bands = (m.impact && m.impact.camps) || {};
+    const feel = JSON.stringify(m.feel || { base: {}, rules: [] }, null, 2);
+    const campRows = camps.map((c) => {
+      const b = bands[c.id] || {};
+      return `<div class="impact"><span>${c.label || c.id}</span>
+        <input type="number" data-camp="${c.id}" data-band="min_pct" value="${b.min_pct ?? 0}" title="Least" />
+        <input type="number" data-camp="${c.id}" data-band="median_pct" value="${medianOf(b)}" title="Median" />
+        <input type="number" data-camp="${c.id}" data-band="max_pct" value="${b.max_pct ?? 100}" title="Most" /></div>`;
+    }).join("");
+    return `<div class="card" data-move="${i}">
+      <div class="head">
+        <label class="tiny"><input type="checkbox" data-k="keep" checked /> keep this one</label>
+        <select data-k="hat">${hatOptions(m.hat || "product")}</select>
+        <input type="text" data-k="title" value="${String(m.title || "").replace(/"/g, "&quot;")}" style="flex:1; min-width:12em" />
+      </div>
+      <div class="impact impact-hd"><span>How they split</span><span>Least</span><span>Median</span><span>Most</span></div>
+      ${campRows || "<p class='tiny'>No reactions on this activity. Skip, or edit moves.yaml.</p>"}
+      <details><summary>Advanced: how they feel (JSON)</summary>
+      <textarea data-k="feel">${feel.replace(/</g, "&lt;")}</textarea></details>
+    </div>`;
+  }).join("");
+}
+
+function collectMoves() {
+  const src = steps.moves || (draft && draft.moves) || [];
+  const out = [];
+  document.querySelectorAll("#q [data-move]").forEach((el, i) => {
+    const keep = el.querySelector('[data-k="keep"]');
+    if (keep && !keep.checked) return;
+    const base = Object.assign({}, src[i] || {});
+    const hat = el.querySelector('[data-k="hat"]');
+    const title = el.querySelector('[data-k="title"]');
+    if (hat) base.hat = hat.value;
+    if (title) base.title = title.value;
+    const camps = {};
+    el.querySelectorAll("[data-camp]").forEach((inp) => {
+      const id = inp.getAttribute("data-camp");
+      camps[id] = camps[id] || {};
+      camps[id][inp.getAttribute("data-band")] = Number(inp.value);
+    });
+    if (Object.keys(camps).length) {
+      base.impact = Object.assign({}, base.impact || {}, { camps });
+    }
+    const feelEl = el.querySelector('[data-k="feel"]');
+    if (feelEl) {
+      try { base.feel = JSON.parse(feelEl.value); }
+      catch (e) { throw new Error("feel JSON on " + (base.id || i) + ": " + e.message); }
+    }
+    out.push(base);
+  });
+  return out;
+}
+
+function renderQ() {
+  const el = $("q");
+  const screens = {
+    1: `<div class="step">1 / ${Q_LAST} — set the stage</div>
+      <p class="tiny" style="margin-top:0">Nine questions. About five minutes. You say how many customers you have, and what the mix breaks out by. Then jobs, then the activities they already know how to react to.</p>
+      <label>What do you call the people on this floor (your customers, prospects, the audience)?</label>
+      <select id="noun">
+        <option value="builder">builders</option>
+        <option value="customer">customers</option>
+        <option value="developer">developers</option>
+        <option value="prospect">prospects</option>
+      </select>
+      <label>What product did you build for them?</label>
+      <input type="text" id="product" placeholder="realtime messaging, error tracking, preview deploys…" />`,
+    2: `<div class="step">2 / ${Q_LAST} — volume and slices</div>
+      <p class="tiny" style="margin-top:0">How many customers do you actually have? This is a sim. If you have 10,000 in a few regions, we mint about 1,600 people who keep that mix — not 10,000 dots. A small book can mint close to all of them. The floor never goes past 2,000.</p>
+      <label>About how many customers do you have?</label>
+      <select id="volume">
+        <option value="500">About 500</option>
+        <option value="1200">About 1,200</option>
+        <option value="3500" selected>About 3,500</option>
+        <option value="7000">About 7,000</option>
+        <option value="10000">About 10,000</option>
+        <option value="custom">I’ll type the number</option>
+      </select>
+      <input type="number" id="volume-n" min="50" max="20000" value="3500" hidden />
+      <label>What should the mix break out by? We’ll show this when we build the floor.</label>
+      <div class="checks">
+        <label><input type="checkbox" data-seg="geo" checked /> Where they are</label>
+        <label><input type="checkbox" data-seg="seat" checked /> Who buys</label>
+        <label><input type="checkbox" data-seg="shop" checked /> Company size</label>
+        <label><input type="checkbox" data-seg="plan" checked /> What they pay for</label>
+      </div>`,
+    3: `<div class="step">3 / ${Q_LAST} — who buys</div>
+      <p class="tiny" style="margin-top:0">Who sits in the seat that adopts or writes the check? Swarm will spread those buyers across the regions you name next.</p>
+      <label>Who are the buyers?</label>
+      <select id="buyers">
+        <option value="mixed">A mix (founders, ICs, bosses)</option>
+        <option value="founders">Founders writing the check</option>
+        <option value="ics">IC engineers, mostly self-serve</option>
+        <option value="bosses">Bosses and procurement</option>
+      </select>`,
+    4: `<div class="step">4 / ${Q_LAST} — where they sit</div>
+      <p class="tiny" style="margin-top:0">Where this audience lives. Swarm will set the regional mix. You do not type percentages unless you later edit the YAML.</p>
+      <label>Where is this audience?</label>
+      <select id="spread">
+        <option value="global">Sold worldwide</option>
+        <option value="few">A few regions</option>
+        <option value="one">Mostly one market</option>
+      </select>
+      <div id="home-wrap">
+        <label>Which market is home?</label>
+        <select id="home">
+          <option value="us">United States</option>
+          <option value="europe">Europe</option>
+          <option value="india">India</option>
+          <option value="latam">LatAm</option>
+          <option value="east_asia">East Asia</option>
+        </select>
+      </div>`,
+    5: `<div class="step">5 / ${Q_LAST} — the shops you sell into</div>
+      <p class="tiny" style="margin-top:0">Company size, in practice. This shapes who shows up. How many people we mint already follows your customer count and how widely you sell.</p>
+      <label>What size shops?</label>
+      <select id="scale">
+        <option value="startup">Startups and scale-ups</option>
+        <option value="indie">Independents and tiny teams</option>
+        <option value="midmarket">Mid-market companies</option>
+        <option value="enterprise">Global enterprises, and the long tail under them</option>
+      </select>
+      <p class="tiny" id="size-hint"></p>`,
+    6: `<div class="step">6 / ${Q_LAST} — what goes well, and what does not</div>
+      <p class="tiny" style="margin-top:0">The sim already assumes you know these people. This is the behavior you are here to watch: usage, word of mouth, spend, churn.</p>
+      <label>When this product goes well for them, what happens?</label>
+      <select id="well">
+        <option value="usage">They increase usage</option>
+        <option value="peers">They tell a peer</option>
+        <option value="upgrade">They add seats or upgrade</option>
+        <option value="stay">They stay through a bad week</option>
+      </select>
+      <label>When it goes badly?</label>
+      <select id="badly">
+        <option value="churn">They churn</option>
+        <option value="freeze">They freeze spend</option>
+        <option value="page">They page you and do not come back</option>
+        <option value="quiet">They go quiet</option>
+      </select>`,
+    7: `<div class="step">7 / ${Q_LAST} — jobs on the floor</div>
+      <p class="tiny" style="margin-top:0">These are jobs, not people: Product, Engineering, Customer success, Business Ops, Marketing. Check the ones you use. Rename them if your company says it differently. Uncheck a job to drop it. Then pick who you start as — that only filters which activities you see. Business Ops ships the bill and the package. Marketing ships the public story — a tweet before the email, a champion campaign. Those moves hit customers.</p>
+      <div id="hats-box">${renderHats()}</div>`,
+    8: `<div class="step">8 / ${Q_LAST} — what you can try</div>
+      <p class="tiny" style="margin-top:0">These activities are a starter set. They are predefined, but written from how audiences like yours have reacted before. That past experience is what makes the simulation hold together. Uncheck any that don’t belong. You can type a new one later on the floor. Least / median / most: of the people this activity can touch, how many land in each reaction. Median is the usual split we aim for.</p>
+      <div id="moves-box">${renderMoves()}</div>`,
+    9: `<div class="step">9 / ${Q_LAST} — this is the audience Swarm will hatch</div>
+      <p class="tiny" style="margin-top:0" id="review-size"></p>
+      <p class="tiny">Read them as a waterfall. Region first, then the people inside it. Hatch, below, mints a sim of that mix. Same seed later returns the same people. The count is the sim size, not your CRM.</p>
+      <div id="catalog">${catalogPreview()}</div>
+      <details><summary>The census file this will write (YAML)</summary><pre id="preview">loading…</pre></details>`,
+  };
+  el.innerHTML = `<p class="tiny" style="margin-top:0"><button type="button" id="back-paths">Different way in</button></p><canvas id="steps" class="steps" aria-hidden="true"></canvas>` + screens[qStep] + `<div class="row">
+    <button type="button" id="back" ${qStep===1?"disabled":""}>Back</button>
+    <button type="button" id="skip">Skip this step</button>
+    <button type="button" class="primary" id="next">${qStep===Q_LAST?"Save this mix":"Next"}</button>
+  </div>`;
+  drawSteps(qStep, Q_LAST);
+  if ($("noun")) $("noun").value = steps.noun || "builder";
+  if ($("product")) $("product").value = steps.product || "";
+  if ($("volume")) {
+    const cur = steps.volume != null ? String(steps.volume) : "3500";
+    const known = ["500", "1200", "3500", "7000", "10000"];
+    $("volume").value = known.includes(cur) ? cur : "custom";
+    const custom = $("volume-n");
+    const syncVol = () => {
+      if (custom) custom.hidden = $("volume").value !== "custom";
+    };
+    $("volume").onchange = syncVol;
+    if (custom) {
+      custom.value = known.includes(cur) ? cur : cur;
+      custom.hidden = $("volume").value !== "custom";
+    }
+  }
+  if (steps.segments) {
+    document.querySelectorAll("[data-seg]").forEach((el) => {
+      el.checked = steps.segments.indexOf(el.getAttribute("data-seg")) >= 0;
+    });
+  }
+  if ($("buyers")) $("buyers").value = steps.buyers || "mixed";
+  if ($("spread")) {
+    $("spread").value = steps.spread || "global";
+    const syncHome = () => {
+      const wrap = $("home-wrap");
+      if (wrap) wrap.hidden = $("spread").value === "global";
+    };
+    $("spread").onchange = syncHome;
+    syncHome();
+  }
+  if ($("home")) $("home").value = steps.home || "us";
+  if ($("scale")) {
+    $("scale").value = steps.scale || "startup";
+    const hint = $("size-hint");
+    const paint = () => { if (hint) hint.textContent = sizeLine(); };
+    $("scale").onchange = paint;
+    paint();
+  }
+  if ($("well")) $("well").value = steps.well || "usage";
+  if ($("badly")) $("badly").value = steps.badly || "churn";
+  const addHat = $("hat-add");
+  if (addHat) addHat.onclick = () => {
+    const cur = collectHats();
+    steps.hats = cur.hats.concat([{ id: "job" + (cur.hats.length + 1), label: "New job" }]);
+    steps.hat_default = cur.hat_default;
+    renderQ();
+  };
+  document.querySelectorAll("#q [data-drop]").forEach((btn) => {
+    btn.onclick = () => {
+      const cur = collectHats();
+      const i = Number(btn.getAttribute("data-drop"));
+      cur.hats.splice(i, 1);
+      steps.hats = cur.hats;
+      steps.hat_default = cur.hat_default;
+      renderQ();
+    };
+  });
+  if (qStep === Q_LAST) {
+    const rs = $("review-size");
+    if (rs) rs.textContent = sizeLine();
+    fetch("/setup/census.current").then(r => r.text()).then(t => { const p = $("preview"); if (p) p.textContent = t; });
+  }
+  const backPaths = $("back-paths");
+  if (backPaths) backPaths.onclick = () => showPath(null);
+  $("back").onclick = () => { qStep = Math.max(1, qStep - 1); renderQ(); };
+  $("skip").onclick = () => { if (qStep === Q_LAST) saveAnswers(); else { qStep++; renderQ(); } };
+  $("next").onclick = () => {
+    try { readStep(); }
+    catch (e) { err(String(e.message || e)); return; }
+    if (qStep === Q_LAST) saveAnswers();
+    else { qStep++; renderQ(); }
+  };
+}
+
+function readStep() {
+  if ($("noun")) steps.noun = $("noun").value;
+  if ($("product")) steps.product = $("product").value;
+  if ($("volume")) {
+    steps.volume = $("volume").value === "custom"
+      ? Number($("volume-n") && $("volume-n").value)
+      : Number($("volume").value);
+  }
+  const segs = [];
+  document.querySelectorAll("[data-seg]").forEach((el) => {
+    if (el.checked) segs.push(el.getAttribute("data-seg"));
+  });
+  if (segs.length) steps.segments = segs;
+  if ($("buyers")) steps.buyers = $("buyers").value;
+  if ($("spread")) steps.spread = $("spread").value;
+  if ($("home")) steps.home = $("home").value;
+  if ($("scale")) steps.scale = $("scale").value;
+  if ($("well")) steps.well = $("well").value;
+  if ($("badly")) steps.badly = $("badly").value;
+  if ($("hats-box")) {
+    const cur = collectHats();
+    steps.hats = cur.hats;
+    steps.hat_default = cur.hat_default;
+  }
+  if ($("moves-box")) steps.moves = collectMoves();
+}
+
+async function saveAnswers() {
+  err("");
+  try { readStep(); } catch (e) { err(String(e.message || e)); return; }
+  const payload = { steps };
+  const res = await fetch("/setup/answers", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) { err(body.detail || JSON.stringify(body)); return; }
+  const preview = await fetch("/setup/census.current").then((r) => r.text());
+  const pre = $("preview");
+  if (pre) pre.textContent = preview;
+  const extra = body.reason ? " " + body.reason : "";
+  ok("Wrote the pack" + (body.wrote && body.wrote.length ? " (" + body.wrote.join(", ") + ")" : " — the demo mix was already this") + "." + extra + " Hatch when you are ready.");
+}
+$("upload-go").onclick = async () => {
+  err("");
+  async function send(id, url) {
+    const inp = $(id);
+    if (!inp.files || !inp.files[0]) return true;
+    const fd = new FormData();
+    fd.append("file", inp.files[0]);
+    const res = await fetch(url, { method: "POST", body: fd });
+    const body = await res.json().catch(() => ({}));
+    if (!res.ok) { err(body.detail || JSON.stringify(body)); return false; }
+    return true;
+  }
+  if (!await send("census-file", "/setup/census")) return;
+  if (!await send("hats-file", "/setup/hats")) return;
+  if (!await send("moves-file", "/setup/moves")) return;
+  ok("Uploaded. Hatch when you are ready.");
+};
+$("sample-go").onclick = async () => {
+  err("");
+  const res = await fetch("/setup/sample", { method: "POST" });
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) { err(body.detail || JSON.stringify(body)); return; }
+  ok(body.reason || ("Loaded the sample (" + (body.n || "") + " people). Hatch when you are ready."));
+};
+function plannedBreakout() {
+  const n = previewN();
+  const segs = steps.segments || ["geo", "seat", "shop", "plan"];
+  const titles = { geo: "Where they are", seat: "Who buys", shop: "Company size", plan: "What they pay for" };
+  const mixers = {
+    geo: () => GEO.map((g) => ({ id: g, label: GEO_LABEL[g], n: geoShare(g).n, pct: Math.round(geoShare(g).pct) })),
+    seat: () => {
+      const row = (draft && draft.seat_by_geo && draft.seat_by_geo.us) || { founder: 40, coder: 50, boss: 10 };
+      return Object.keys(SEAT_LABEL).map((k) => ({ id: k, label: SEAT_LABEL[k], pct: Math.round(row[k] || 0), n: Math.round(n * (row[k] || 0) / 100) }));
+    },
+    shop: () => {
+      const row = (draft && draft.shop_by_geo && draft.shop_by_geo.us) || { hobby: 15, startup: 40, corporate: 30, agency: 15 };
+      return Object.keys(SHOP_LABEL).map((k) => ({ id: k, label: SHOP_LABEL[k], pct: Math.round(row[k] || 0), n: Math.round(n * (row[k] || 0) / 100) }));
+    },
+    plan: () => {
+      const row = (draft && draft.plan_by_geo && draft.plan_by_geo.us) || { developer: 25, team: 35, business: 25, enterprise: 15 };
+      return Object.keys(PLAN_LABEL).map((k) => ({ id: k, label: PLAN_LABEL[k], pct: Math.round(row[k] || 0), n: Math.round(n * (row[k] || 0) / 100) }));
+    },
+  };
+  return { n, segs, titles, rows: segs.filter((s) => mixers[s]).map((s) => ({ key: s, title: titles[s], items: mixers[s]() })) };
+}
+
+function renderBreakout(box, data) {
+  if (!box) return;
+  const n = data.n || 0;
+  const blocks = (data.rows || []).map((block) => {
+    const items = (block.items || []).filter((it) => it.n || it.pct);
+    const lines = items.map((it) => `${it.label}: ${Number(it.n).toLocaleString()} · ${it.pct}%`).join(" &nbsp;·&nbsp; ");
+    return { html: `<div class="break"><h3>${block.title}</h3><canvas aria-hidden="true"></canvas><div class="list">${lines}</div></div>`, items };
+  });
+  box.innerHTML = `<p class="tiny" style="margin-top:0">${Number(n).toLocaleString()} people on this floor.</p>` + blocks.map((b) => b.html).join("");
+  box.querySelectorAll(".break canvas").forEach((el, i) => drawIn(el, 132, stripPainter(blocks[i].items), 1300, 250 + i * 380));
+}
+
+$("hatch").onclick = async () => {
+  err("");
+  const seed = Number($("seed").value || 1);
+  $("building").hidden = false;
+  $("hatch-box").hidden = true;
+  $("q").hidden = true;
+  $("u").hidden = true;
+  $("s").hidden = true;
+  const planned = plannedBreakout();
+  $("building-why").textContent = "Minting " + planned.n.toLocaleString() + " people from the mix you described. Here is the major breakout.";
+  $("building-status").textContent = "Minting people…";
+  $("building-go").hidden = true;
+  renderBreakout($("building-breakout"), planned);
+  const res = await fetch("/setup/hatch", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ seed }),
+  });
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    $("hatch-box").hidden = false;
+    $("building").hidden = true;
+    err(body.detail || JSON.stringify(body));
+    return;
+  }
+  const actual = body.breakout || {};
+  const segs = planned.segs;
+  const titles = planned.titles;
+  const rows = segs.map((key) => ({ key, title: titles[key] || key, items: actual[key] || [] })).filter((b) => b.items.length);
+  renderBreakout($("building-breakout"), { n: body.n || actual.n || planned.n, rows });
+  $("building-why").textContent = (body.n || planned.n).toLocaleString() + " people are on the floor. This is the mix you asked for.";
+  $("building-status").textContent = "The floor is ready.";
+  $("building-go").hidden = false;
+  $("building-go").onclick = () => { location.href = "/"; };
+};
+
+if ($("path-quick")) {
+  $("path-quick").onclick = async () => {
+    err("");
+    const btn = $("path-quick");
+    btn.disabled = true;
+    btn.textContent = "Hatching 2,000 builders…";
+    try {
+      const res = await fetch("/setup/quickstart", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ seed: Number(($("seed") && $("seed").value) || 1) }),
+      });
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(body.detail || ("HTTP " + res.status));
+      location.href = "/";
+    } catch (e) {
+      btn.disabled = false;
+      btn.textContent = "Jump into 2,000-builder demo";
+      err(String(e && e.message ? e.message : e));
+    }
+  };
+}
+
+drawMasthead();
+fetch("/setup/draft").then((r) => r.json()).then((d) => {
+  draft = d;
+  if (d.noun) steps.noun = d.noun;
+  if (!$("q").hidden) renderQ();
+}).catch(() => {});
+</script>

@@ -1,0 +1,19 @@
+id: demo
+schema_version: 1
+noun: builder
+title: Swarm
+run_months: 24
+join_on_jump: ai.mcp
+scoreboard:
+  arr: arr
+room_title: "The champions*"
+operator_label: Operator
+vin_label: Vin
+cold_open:
+  lines:
+    - "In the customer base, the people are represented by the events of a working morning…"
+    - "afternoon…"
+    - "night…"
+    - "and the 3 a.m. bug that ruins the weekend."
+  kicker: "These are their stories."
+  go: "Dun-Dun"

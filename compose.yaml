@@ -1,0 +1,15 @@
+services:
+  swarm:
+    build: .
+    image: swarm
+    ports:
+      - "127.0.0.1:8765:8765"
+    # Your key, read at run time. Never copied into the image.
+    env_file:
+      - path: .env
+        required: false
+    volumes:
+      - swarm-data:/app/data
+
+volumes:
+  swarm-data:

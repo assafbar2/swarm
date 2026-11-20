@@ -1,0 +1,4 @@
+{
+  "name": "Swarm",
+  "install": "sudo apt-get update -qq && sudo apt-get install -y -qq python3.12-venv && python3.12 -m venv .venv && ./.venv/bin/python -m pip install --upgrade pip && if [ -f requirements.txt ]; then ./.venv/bin/python -m pip install -r requirements.txt; else ./.venv/bin/python -m pip install 'fastapi>=0.115,<0.116' 'uvicorn[standard]>=0.34,<0.35' 'pyyaml>=6.0,<7.0' 'pydantic>=2.9,<3.0'; fi"
+}

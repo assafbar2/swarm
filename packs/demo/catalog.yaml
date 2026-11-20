@@ -1,0 +1,15 @@
+schema_version: 1
+signals:
+  - errors
+  - spans
+  - logs
+  - session.web
+capabilities:
+  - issues
+  - alerts.slack
+  - alerts.pagerduty
+  - releases
+  - ai.explain
+  - ai.mcp
+  - ai.autofix
+  - ui.snapshots

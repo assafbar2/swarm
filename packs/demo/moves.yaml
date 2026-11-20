@@ -1,0 +1,644 @@
+# Actions — what you can do to the mix this morning.
+#
+# Each action is a catalog id. The floor lists whatever is in this file.
+# Hats filter the list. Sentiment (`feel`) and how far the audience moves
+# (`impact` percent bands) are data. The engine does not hardcode Autofix
+# or session replay. Change a number here, hatch is not required — restart serve
+# (or hit Save on /setup) and Go again.
+#
+# feel: starting camp scores, then rules that add to a camp when a person
+# matches. pick_camp is still argmax. You are not writing Python.
+#
+# impact: after scores, the engine nudges so the walked mix lands in these
+# percent bands (of the people who are eligible). remembered Go also uses
+# life / scoreboard / sentiment deltas. Rehearsal walks and ignores life
+# and scoreboard bands.
+
+schema_version: 1
+
+moves:
+
+  - id: ai.autofix
+    kind: ship
+    hat: product
+    title: Autofix will open PRs on issues it thinks it can fix
+    hint: Autofix opens PRs without asking. Coders and process-heavy shops flinch. Founders with appetite lean in.
+    blurb: Autofix opens PRs
+    big_leave: true
+    join_only: false
+    camps:
+      - { id: yes_leave_it, label: "Leave it on" }
+      - { id: yes_but_manual, label: "Fine if I click" }
+      - { id: hell_no, label: "Not in my repo" }
+      - { id: not_me, label: "I don't use Autofix" }
+      - { id: leaving, label: "Leaving" }
+    feel:
+      base: { yes_leave_it: 0.2, yes_but_manual: 0.4, hell_no: 0.3, not_me: 0.2, leaving: 0.05 }
+      rules:
+        - when: { stage: gone }
+          set: { not_me: 3.0, hell_no: 0, yes_leave_it: 0, yes_but_manual: 0, leaving: 0.4 }
+        - when: { using_prefix: "ai." }
+          else_add: { not_me: 1.6 }
+        - when: { seat: coder, seniority: [senior, staff] }
+          add: { hell_no: 1.5, yes_but_manual: 0.4 }
+        - when: { change_appetite: { max: 0.35 } }
+          add: { hell_no: 1.2 }
+        - when: { change_appetite: { min: 0.7 }, age: 23 }
+          add: { yes_leave_it: 1.4 }
+        - when: { geo: india, shop: corporate }
+          add: { hell_no: 1.0, yes_but_manual: 0.5 }
+        - when: { loud: { min: 0.65 } }
+          add: { hell_no: 0.4, leaving: 0.15 }
+        - when: { using: ai.autofix }
+          add: { yes_but_manual: 1.2, hell_no: -0.6 }
+        - when: { seat: founder, change_appetite: { min: 0.55 } }
+          add: { yes_leave_it: 0.8 }
+        - when: { stage: trying, seat: coder, seniority: [senior, staff] }
+          add: { leaving: 2.1 }
+        - when: { stage: trying, geo: india, shop: corporate }
+          add: { leaving: 2.0 }
+        - when: { stage: trying, change_appetite: { max: 0.35 } }
+          add: { leaving: 1.6 }
+    impact:
+      camps:
+        yes_leave_it: { min_pct: 8, max_pct: 22 }
+        yes_but_manual: { min_pct: 15, max_pct: 35 }
+        hell_no: { min_pct: 18, max_pct: 40 }
+        not_me: { min_pct: 20, max_pct: 45 }
+        leaving: { min_pct: 0, max_pct: 15 }
+      life:
+        pissed_delta_pct: { min: 2, max: 12 }
+        gone_delta_pct: { min: 0, max: 10 }
+      scoreboard:
+        customers_pct: { min: -3, max: 0 }
+        arr_pct: { min: -4, max: 1 }
+      sentiment:
+        delta: { min: -0.35, max: 0.1 }
+
+  - id: saas.down
+    kind: break
+    hat: eng
+    title: SaaS has been down for 90 minutes
+    hint: SaaS is dark. Self-hosted sits it out. Paying SaaS goes blind — some leave.
+    blurb: SaaS down 90m
+    big_leave: true
+    camps:
+      - { id: wait_it_out, label: "Status page. Waiting." }
+      - { id: we_were_blind, label: "We were blind" }
+      - { id: dual_run, label: "This is why we dual-run" }
+      - { id: not_me, label: "I self-host" }
+      - { id: leaving, label: "Leaving" }
+    feel:
+      base: { wait_it_out: 0.4, we_were_blind: 0.5, dual_run: 0.15, not_me: 0.1, leaving: 0.08 }
+      rules:
+        - when: { deployment: self_hosted }
+          set: { not_me: 4.0, wait_it_out: 0, we_were_blind: 0, dual_run: 0.1, leaving: 0 }
+        - when: { stage: gone }
+          set: { not_me: 2.4, leaving: 0.6, wait_it_out: 0, we_were_blind: 0, dual_run: 0.3 }
+        - when: { stage: trying }
+          add: { leaving: 2.0, wait_it_out: -0.2 }
+        - when: { stage: pissed }
+          add: { leaving: 1.8, we_were_blind: 0.6, wait_it_out: -0.3 }
+        - when: { stage: in }
+          add: { wait_it_out: 0.6 }
+        - when: { seat: coder }
+          add: { we_were_blind: 1.3 }
+        - when: { seat: [founder, boss] }
+          add: { we_were_blind: 0.7, leaving: 0.25 }
+        - when: { loyalty: { min: 0.65 } }
+          add: { wait_it_out: 1.2, leaving: -0.3 }
+        - when: { loyalty: { max: 0.4 } }
+          add: { leaving: 0.7 }
+        - when: { loud: { min: 0.65 } }
+          add: { we_were_blind: 0.4, leaving: 0.2 }
+        - when: { competitive_frame: [dual_run, also_competitor, evaluating_exit, self_rolled] }
+          add: { dual_run: 1.8, leaving: 0.3 }
+        - when: { plan: [business, enterprise], loyalty: { min: 0.5 } }
+          add: { wait_it_out: 0.5 }
+        - when: { shop: hobby }
+          add: { wait_it_out: 0.3, we_were_blind: -0.2 }
+        - when: { plan: developer }
+          add: { wait_it_out: 0.3, we_were_blind: -0.2 }
+    impact:
+      camps:
+        wait_it_out: { min_pct: 18, max_pct: 35 }
+        we_were_blind: { min_pct: 20, max_pct: 40 }
+        dual_run: { min_pct: 4, max_pct: 14 }
+        not_me: { min_pct: 25, max_pct: 50 }
+        leaving: { min_pct: 0, max_pct: 25 }
+      life:
+        pissed_delta_pct: { min: 4, max: 14 }
+        gone_delta_pct: { min: 0, max: 20 }
+      scoreboard:
+        customers_pct: { min: -5, max: 0 }
+        arr_pct: { min: -6, max: 0 }
+      sentiment:
+        delta: { min: -0.45, max: -0.05 }
+
+  - id: quota.email
+    kind: tell
+    hat: cs
+    title: You are over quota. The email just went out.
+    hint: The over-quota email landed. Near-limit and price-sensitive people sour. Tone matters.
+    blurb: Quota email
+    big_leave: true
+    bill_memory: true
+    camps:
+      - { id: pay_it, label: "Fine, raise the limit" }
+      - { id: cut_usage, label: "I'll send less" }
+      - { id: hell_no, label: "Fix the quota email" }
+      - { id: not_me, label: "Not my bill" }
+      - { id: leaving, label: "Leaving" }
+    feel:
+      base: { pay_it: 0.25, cut_usage: 0.4, hell_no: 0.35, not_me: 0.12, leaving: 0.08 }
+      rules:
+        - when: { stage: gone }
+          set: { not_me: 3.2, pay_it: 0, cut_usage: 0, hell_no: 0.2, leaving: 0.4 }
+        - when: { quota_posture: headroom }
+          add: { not_me: 1.6, hell_no: 0.35 }
+        - when: { quota_posture: near_limit }
+          add: { cut_usage: 1.1, hell_no: 0.7 }
+        - when: { quota_posture: spiked_recently }
+          add: { hell_no: 1.5, leaving: 1.35 }
+        - when: { price_sensitivity: { min: 0.6 } }
+          add: { hell_no: 1.0, leaving: 1.1 }
+        - when: { plan: [business, enterprise], loyalty: { min: 0.55 } }
+          add: { pay_it: 1.3 }
+        - when: { seat: founder }
+          add: { hell_no: 0.7, cut_usage: 0.5 }
+        - when: { seat: boss }
+          add: { pay_it: 0.45, hell_no: 0.4 }
+        - when: { stage: trying, quota_posture: [near_limit, spiked_recently] }
+          add: { leaving: 1.6 }
+        - when: { stage: trying, quota_posture: headroom }
+          add: { leaving: 0.15 }
+        - when: { stage: pissed }
+          add: { leaving: 1.35, hell_no: 0.4 }
+        - when: { plan: developer }
+          add: { cut_usage: 0.6, pay_it: -0.2 }
+    impact:
+      camps:
+        pay_it: { min_pct: 10, max_pct: 25 }
+        cut_usage: { min_pct: 18, max_pct: 35 }
+        hell_no: { min_pct: 15, max_pct: 35 }
+        not_me: { min_pct: 20, max_pct: 45 }
+        leaving: { min_pct: 0, max_pct: 20 }
+      life:
+        pissed_delta_pct: { min: 3, max: 12 }
+        gone_delta_pct: { min: 0, max: 15 }
+      scoreboard:
+        customers_pct: { min: -3, max: 0 }
+        arr_pct: { min: -2, max: 4 }
+      sentiment:
+        delta: { min: -0.4, max: 0.05 }
+
+  - id: sdk.break
+    kind: break
+    hat: eng
+    title: Python SDK init is deprecated. CI is red.
+    hint: Python init broke the build. Django/Flask/FastAPI shops feel it. Other stacks don't.
+    blurb: SDK break
+    camps:
+      - { id: pin_and_wait, label: "Pin it. Wait." }
+      - { id: rewrite, label: "I'll rewrite init" }
+      - { id: hell_no, label: "CI is red" }
+      - { id: not_me, label: "Not my SDK" }
+      - { id: leaving, label: "Leaving" }
+    feel:
+      base: { pin_and_wait: 0.5, rewrite: 0.4, hell_no: 0.4, not_me: 0.05, leaving: 0.08 }
+      rules:
+        - when: { pythonish: false }
+          set: { not_me: 4.0, pin_and_wait: 0, rewrite: 0, hell_no: 0, leaving: 0.05 }
+        - when: { stage: gone }
+          set: { not_me: 2.6, pin_and_wait: 0, rewrite: 0, hell_no: 0.2, leaving: 0.5 }
+        - when: { sdk_hygiene: [pinned_old, one_behind] }
+          add: { pin_and_wait: 1.2, hell_no: 0.9 }
+        - when: { change_appetite: { max: 0.35 } }
+          add: { hell_no: 1.3, pin_and_wait: 0.4 }
+        - when: { change_appetite: { min: 0.65 } }
+          add: { rewrite: 1.2 }
+        - when: { seat: coder }
+          add: { hell_no: 0.8, rewrite: 0.35 }
+        - when: { age: 55 }
+          add: { pin_and_wait: 0.8, hell_no: 0.4 }
+        - when: { stage: pissed }
+          add: { leaving: 1.45 }
+        - when: { stage: trying }
+          add: { leaving: 1.15, hell_no: 0.3 }
+        - when: { loud: { min: 0.65 } }
+          add: { hell_no: 0.35 }
+    impact:
+      camps:
+        pin_and_wait: { min_pct: 10, max_pct: 25 }
+        rewrite: { min_pct: 8, max_pct: 22 }
+        hell_no: { min_pct: 6, max_pct: 18 }
+        not_me: { min_pct: 40, max_pct: 70 }
+        leaving: { min_pct: 0, max_pct: 4 }
+      life:
+        pissed_delta_pct: { min: 1, max: 8 }
+        gone_delta_pct: { min: 0, max: 2 }
+      scoreboard:
+        customers_pct: { min: -2, max: 0 }
+        arr_pct: { min: -2, max: 0 }
+      sentiment:
+        delta: { min: -0.3, max: 0.0 }
+
+  - id: logs.pack
+    kind: ship
+    hat: pricing
+    title: Smarter packaging around Logs — a bundle, not a meter
+    hint: Logs as a product, not a meter
+    blurb: Smarter packaging around Logs
+    join_only: true
+    camps:
+      - { id: love_it, label: "We'll take the package" }
+      - { id: try_it, label: "Show me the bundle" }
+      - { id: later, label: "Not this quarter" }
+      - { id: not_me, label: "I don't send logs" }
+      - { id: leaving, label: "Leaving" }
+    feel:
+      base: { love_it: 0.35, try_it: 0.4, later: 0.3, not_me: 0.2, leaving: 0.02 }
+      rules:
+        - when: { using: logs }
+          add: { love_it: 0.8, try_it: 0.4 }
+          else_add: { not_me: 1.4 }
+        - when: { price_sensitivity: { min: 0.6 } }
+          add: { later: 0.7 }
+        - when: { change_appetite: { min: 0.55 } }
+          add: { try_it: 0.6 }
+    impact:
+      camps:
+        love_it: { min_pct: 12, max_pct: 28 }
+        try_it: { min_pct: 18, max_pct: 35 }
+        later: { min_pct: 12, max_pct: 28 }
+        not_me: { min_pct: 20, max_pct: 45 }
+        leaving: { min_pct: 0, max_pct: 1 }
+      life:
+        pissed_delta_pct: { min: -2, max: 2 }
+        gone_delta_pct: { min: 0, max: 1 }
+      scoreboard:
+        customers_pct: { min: -1, max: 2 }
+        arr_pct: { min: 0, max: 6 }
+      sentiment:
+        delta: { min: -0.05, max: 0.2 }
+
+  - id: ai.mcp
+    kind: ship
+    hat: product
+    title: Ship editor MCP — pull issues and traces without leaving the editor
+    hint: In the editor. Coders with appetite hook. Nobody leaves over an optional surface.
+    blurb: Ship editor MCP
+    join_only: true
+    camps:
+      - { id: love_it, label: "Leave it in the editor" }
+      - { id: try_it, label: "I'll try it" }
+      - { id: later, label: "Not this quarter" }
+      - { id: not_me, label: "Not my editor" }
+      - { id: leaving, label: "Leaving" }
+    feel:
+      base: { love_it: 0.25, try_it: 0.45, later: 0.35, not_me: 0.2, leaving: 0 }
+      rules:
+        - when: { stage: gone }
+          set: { not_me: 3.0, love_it: 0, try_it: 0, later: 0.2, leaving: 0 }
+        - when: { using: ai.mcp }
+          add: { love_it: 1.6, not_me: -0.2 }
+        - when: { seat: coder, change_appetite: { min: 0.5 } }
+          add: { love_it: 1.1, try_it: 0.5 }
+        - when: { age: 23 }
+          add: { love_it: 0.8 }
+        - when: { age: 55 }
+          add: { later: 1.0, love_it: -0.2 }
+        - when: { geo: india, shop: corporate }
+          add: { later: 0.7, try_it: 0.4 }
+        - when: { change_appetite: { max: 0.35 } }
+          add: { later: 1.1 }
+        - when: { seat: boss }
+          add: { not_me: 0.8 }
+        - when: { stage: trying, seat: coder }
+          add: { try_it: 0.9 }
+        - when: { stage: trying }
+          add: { try_it: 0.35 }
+    impact:
+      camps:
+        love_it: { min_pct: 10, max_pct: 25 }
+        try_it: { min_pct: 20, max_pct: 40 }
+        later: { min_pct: 15, max_pct: 30 }
+        not_me: { min_pct: 20, max_pct: 40 }
+        leaving: { min_pct: 0, max_pct: 1 }
+      life:
+        pissed_delta_pct: { min: -1, max: 1 }
+        gone_delta_pct: { min: 0, max: 0 }
+      scoreboard:
+        customers_pct: { min: 0, max: 2 }
+        arr_pct: { min: 0, max: 3 }
+      sentiment:
+        delta: { min: 0.0, max: 0.25 }
+
+  - id: sdk.launch
+    kind: ship
+    hat: eng
+    title: Python SDK 3 is out. Changelog, not a break.
+    hint: A new Python SDK, announced not forced. A few try it. CI stays green.
+    blurb: New Python SDK
+    join_only: true
+    camps:
+      - { id: love_it, label: "Upgrading this week" }
+      - { id: try_it, label: "I'll read the changelog" }
+      - { id: later, label: "Pinned. Later." }
+      - { id: not_me, label: "Not my SDK" }
+      - { id: leaving, label: "Leaving" }
+    feel:
+      base: { love_it: 0.4, try_it: 0.5, later: 0.4, not_me: 0.05, leaving: 0.05 }
+      rules:
+        - when: { pythonish: false }
+          set: { not_me: 4.0, love_it: 0, try_it: 0, later: 0, leaving: 0.04 }
+        - when: { stage: gone }
+          set: { not_me: 2.8, love_it: 0, try_it: 0, later: 0.2, leaving: 0.4 }
+        - when: { change_appetite: { min: 0.6 } }
+          add: { love_it: 1.3 }
+        - when: { change_appetite: { max: 0.35 } }
+          add: { later: 1.4 }
+        - when: { sdk_hygiene: pinned_old }
+          add: { later: 1.4 }
+        - when: { seat: coder }
+          add: { love_it: 0.5, try_it: 0.4 }
+        - when: { stage: trying }
+          add: { try_it: 0.85, leaving: 0.0 }
+        - when: { stage: pissed }
+          add: { later: 0.4, leaving: 0.0 }
+    impact:
+      camps:
+        love_it: { min_pct: 6, max_pct: 18 }
+        try_it: { min_pct: 12, max_pct: 28 }
+        later: { min_pct: 12, max_pct: 28 }
+        not_me: { min_pct: 35, max_pct: 65 }
+        leaving: { min_pct: 0, max_pct: 1 }
+      life:
+        pissed_delta_pct: { min: -1, max: 1 }
+        gone_delta_pct: { min: 0, max: 0 }
+      scoreboard:
+        customers_pct: { min: 0, max: 1 }
+        arr_pct: { min: 0, max: 2 }
+      sentiment:
+        delta: { min: 0.0, max: 0.15 }
+
+  - id: quota.reset
+    kind: tell
+    hat: cs
+    title: We wiped the overage. More usage, no cost.
+    hint: We ate the overage. A slice who left over a bill can come back. Headroom barely notices.
+    blurb: Usage reset
+    join_only: true
+    gift: true
+    camps:
+      - { id: love_it, label: "We'll send more. Thank you." }
+      - { id: try_it, label: "Nice. For now." }
+      - { id: later, label: "Headroom. Whatever." }
+      - { id: not_me, label: "I wasn't over" }
+      - { id: leaving, label: "Leaving" }
+    feel:
+      base: { love_it: 0.55, try_it: 0.3, later: 0.2, not_me: 0.2, leaving: 0.04 }
+      rules:
+        - when: { stage: gone, bill_memory: true, loyalty: { min: 0.4 }, price_sensitivity: { min: 0.45 } }
+          set: { love_it: 3.2, not_me: 0.3, try_it: 0.25, later: 0.1, leaving: 0 }
+        - when: { stage: gone }
+          set: { not_me: 3.2, love_it: 0.1, try_it: 0, later: 0.15, leaving: 0.15 }
+        - when: { quota_posture: headroom }
+          add: { not_me: 1.15, later: 0.25, love_it: 0.15 }
+        - when: { quota_posture: [near_limit, spiked_recently] }
+          add: { love_it: 2.0, try_it: 0.5, leaving: -0.1 }
+        - when: { stage: pissed }
+          add: { love_it: 1.2, try_it: 0.4, leaving: -0.08 }
+        - when: { price_sensitivity: { min: 0.6 } }
+          add: { love_it: 0.8 }
+        - when: { seat: founder }
+          add: { love_it: 0.5 }
+    impact:
+      camps:
+        love_it: { min_pct: 12, max_pct: 30 }
+        try_it: { min_pct: 18, max_pct: 35 }
+        later: { min_pct: 10, max_pct: 25 }
+        not_me: { min_pct: 20, max_pct: 40 }
+        leaving: { min_pct: 0, max_pct: 1 }
+      life:
+        pissed_delta_pct: { min: -6, max: 0 }
+        gone_delta_pct: { min: -3, max: 0 }
+      scoreboard:
+        customers_pct: { min: 0, max: 3 }
+        arr_pct: { min: -2, max: 2 }
+      sentiment:
+        delta: { min: 0.0, max: 0.3 }
+
+  - id: ui.snapshots
+    kind: ship
+    hat: product
+    title: Ship Snapshots — visual diffs on every PR
+    hint: Visual diffs on every PR. Frontend shops notice. Backend less so.
+    blurb: Ship Snapshots
+    join_only: true
+    camps:
+      - { id: love_it, label: "Catch the UI drift" }
+      - { id: try_it, label: "I'll try it on one PR" }
+      - { id: later, label: "Not this quarter" }
+      - { id: not_me, label: "I don't ship UI" }
+      - { id: leaving, label: "Leaving" }
+    feel:
+      base: { love_it: 0.45, try_it: 0.5, later: 0.3, not_me: 0.1, leaving: 0 }
+      rules:
+        - when: { stage: gone }
+          set: { not_me: 3.0, love_it: 0, try_it: 0, later: 0.15, leaving: 0 }
+        - when: { framework: [react, next, vue] }
+          else_set: { not_me: 2.4, love_it: 0.15, try_it: 0.2, later: 0.3, leaving: 0 }
+        - when: { seat: coder }
+          add: { love_it: 0.7 }
+        - when: { change_appetite: { min: 0.55 } }
+          add: { love_it: 0.6 }
+        - when: { change_appetite: { max: 0.35 } }
+          add: { later: 0.9 }
+        - when: { plan: developer }
+          add: { later: 0.4 }
+        - when: { stage: trying }
+          add: { try_it: 0.9, leaving: 0.0 }
+    impact:
+      camps:
+        love_it: { min_pct: 10, max_pct: 28 }
+        try_it: { min_pct: 15, max_pct: 32 }
+        later: { min_pct: 10, max_pct: 25 }
+        not_me: { min_pct: 25, max_pct: 55 }
+        leaving: { min_pct: 0, max_pct: 1 }
+      life:
+        pissed_delta_pct: { min: -1, max: 1 }
+        gone_delta_pct: { min: 0, max: 0 }
+      scoreboard:
+        customers_pct: { min: 0, max: 2 }
+        arr_pct: { min: 0, max: 3 }
+      sentiment:
+        delta: { min: 0.0, max: 0.2 }
+
+  - id: session.take
+    kind: take
+    hat: product
+    title: Session replay is Business now. Off the free plan.
+    hint: Session replay leaves Team and free. People who built a workflow on it go hell-no or leave. Business already had it.
+    blurb: Take session replay
+    big_leave: true
+    bill_memory: true
+    strip_signals: [session.web]
+    camps:
+      - { id: pay_it, label: "I'll buy Business" }
+      - { id: cut_usage, label: "We'll live without it" }
+      - { id: hell_no, label: "You took session replay" }
+      - { id: not_me, label: "I never had it" }
+      - { id: leaving, label: "Leaving" }
+    feel:
+      base: { pay_it: 0.2, cut_usage: 0.35, hell_no: 0.4, not_me: 0.2, leaving: 0.1 }
+      rules:
+        - when: { stage: gone }
+          set: { not_me: 3.0, pay_it: 0, cut_usage: 0, hell_no: 0.15, leaving: 0.4 }
+        - when: { plan: [business, enterprise] }
+          set: { not_me: 2.8, pay_it: 0.15, cut_usage: 0.05, hell_no: 0.1, leaving: 0.04 }
+        - when: { using: session.web }
+          add: { hell_no: 1.6, cut_usage: 0.5, not_me: -0.4, leaving: 1.45 }
+          else_add: { not_me: 1.3 }
+        - when: { using: session.web }
+          add: { leaving: 2.4 }
+        - when: { plan: developer }
+          add: { hell_no: 1.1, pay_it: -0.15, leaving: 0.2 }
+        - when: { shop: hobby, plan: team }
+          add: { hell_no: 1.1, pay_it: -0.15, leaving: 0.2 }
+        - when: { plan: team, using: session.web }
+          add: { pay_it: 0.7, hell_no: 0.5 }
+        - when: { geo: india, shop: corporate }
+          add: { not_me: 1.2, hell_no: -0.4 }
+        - when: { price_sensitivity: { min: 0.6 } }
+          add: { hell_no: 0.5, pay_it: -0.15, leaving: 0.2 }
+        - when: { seat: founder }
+          add: { hell_no: 0.45, cut_usage: 0.25 }
+        - when: { stage: trying, using: session.web }
+          add: { leaving: 1.7 }
+        - when: { stage: trying }
+          add: { leaving: 0.15 }
+        - when: { stage: pissed, using: session.web, loyalty: { max: 0.5 } }
+          add: { leaving: 1.9, hell_no: 0.2 }
+        - when: { stage: pissed }
+          add: { leaving: 0.25, hell_no: 0.3 }
+    impact:
+      camps:
+        pay_it: { min_pct: 6, max_pct: 18 }
+        cut_usage: { min_pct: 10, max_pct: 25 }
+        hell_no: { min_pct: 12, max_pct: 30 }
+        not_me: { min_pct: 35, max_pct: 65 }
+        leaving: { min_pct: 0, max_pct: 20 }
+      life:
+        pissed_delta_pct: { min: 3, max: 14 }
+        gone_delta_pct: { min: 0, max: 12 }
+      scoreboard:
+        customers_pct: { min: -4, max: 0 }
+        arr_pct: { min: -3, max: 5 }
+      sentiment:
+        delta: { min: -0.45, max: 0.05 }
+
+  - id: plan.lock
+    kind: price
+    hat: pricing
+    title: No downgrade. You can't drop a plan.
+    hint: Can't drop Team or Business. Sampling no longer hides the volume. Some pay. Some leave.
+    blurb: No downgrade
+    big_leave: true
+    bill_memory: true
+    camps:
+      - { id: pay_it, label: "We'll stay on this plan" }
+      - { id: cut_usage, label: "I'll sample anyway" }
+      - { id: hell_no, label: "You locked the plan" }
+      - { id: not_me, label: "I wasn't dropping" }
+      - { id: leaving, label: "Leaving" }
+    feel:
+      base: { pay_it: 0.3, cut_usage: 0.35, hell_no: 0.35, not_me: 0.2, leaving: 0.1 }
+      rules:
+        - when: { plan: developer }
+          add: { not_me: 1.8 }
+        - when: { plan: [team, business], price_sensitivity: { min: 0.55 } }
+          add: { hell_no: 1.2, leaving: 0.6 }
+        - when: { loyalty: { min: 0.65 } }
+          add: { pay_it: 1.0 }
+        - when: { stage: pissed }
+          add: { leaving: 1.1, hell_no: 0.5 }
+    impact:
+      camps:
+        pay_it: { min_pct: 12, max_pct: 30 }
+        cut_usage: { min_pct: 12, max_pct: 28 }
+        hell_no: { min_pct: 12, max_pct: 28 }
+        not_me: { min_pct: 20, max_pct: 40 }
+        leaving: { min_pct: 0, max_pct: 6 }
+      life:
+        pissed_delta_pct: { min: 2, max: 10 }
+        gone_delta_pct: { min: 0, max: 4 }
+      scoreboard:
+        customers_pct: { min: -4, max: 0 }
+        arr_pct: { min: -2, max: 8 }
+      sentiment:
+        delta: { min: -0.4, max: 0.05 }
+
+  - id: announce.twitter
+    kind: tell
+    hat: marketing
+    title: Tweet the sunset before the email goes out
+    hint: The public post lands first. Customers hear it on Twitter, then from you.
+    blurb: Tweet the sunset first
+    big_leave: true
+    camps:
+      - { id: love_it, label: "At least it's public" }
+      - { id: try_it, label: "Fine, I'll read the thread" }
+      - { id: later, label: "Email me like a grown-up" }
+      - { id: not_me, label: "I don't follow you" }
+      - { id: leaving, label: "Leaving" }
+    feel:
+      base: { love_it: 0.15, try_it: 0.3, later: 0.4, not_me: 0.25, leaving: 0.08 }
+      rules:
+        - when: { stage: pissed }
+          add: { leaving: 0.8, later: 0.4 }
+        - when: { loud: { min: 0.6 } }
+          add: { later: 0.5, leaving: 0.3 }
+        - when: { stage: gone }
+          set: { not_me: 3, leaving: 0.2 }
+    impact:
+      camps:
+        love_it: { min_pct: 6, median_pct: 12, max_pct: 20 }
+        try_it: { min_pct: 12, median_pct: 22, max_pct: 32 }
+        later: { min_pct: 18, median_pct: 30, max_pct: 42 }
+        not_me: { min_pct: 15, median_pct: 24, max_pct: 36 }
+        leaving: { min_pct: 2, median_pct: 8, max_pct: 16 }
+      sentiment:
+        delta: { min: -0.35, max: 0.05 }
+
+  - id: campaign.champion
+    kind: tell
+    hat: marketing
+    title: Tag customers as champions in a public campaign
+    hint: You named them in an ad. Some like the spotlight. Some get paged by their boss.
+    blurb: Champion campaign
+    camps:
+      - { id: love_it, label: "I'll take the quote" }
+      - { id: try_it, label: "Ask me next time" }
+      - { id: later, label: "Take my name down" }
+      - { id: not_me, label: "That wasn't me" }
+      - { id: leaving, label: "Leaving" }
+    feel:
+      base: { love_it: 0.22, try_it: 0.35, later: 0.3, not_me: 0.22, leaving: 0.05 }
+      rules:
+        - when: { loud: { min: 0.65 } }
+          add: { love_it: 0.8 }
+        - when: { loyalty: { max: 0.4 } }
+          add: { later: 0.6, leaving: 0.35 }
+        - when: { stage: gone }
+          set: { not_me: 3, leaving: 0.2 }
+    impact:
+      camps:
+        love_it: { min_pct: 10, median_pct: 18, max_pct: 28 }
+        try_it: { min_pct: 15, median_pct: 26, max_pct: 36 }
+        later: { min_pct: 12, median_pct: 22, max_pct: 34 }
+        not_me: { min_pct: 12, median_pct: 22, max_pct: 34 }
+        leaving: { min_pct: 0, median_pct: 6, max_pct: 12 }
+      sentiment:
+        delta: { min: -0.25, max: 0.1 }
+

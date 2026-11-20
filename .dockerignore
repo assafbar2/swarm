@@ -1,0 +1,21 @@
+# Never bake a key into the image.
+.env
+.env.*
+!.env.example
+
+.git
+.github
+.cursor
+.venv
+**/__pycache__
+**/*.pyc
+.pytest_cache/
+data/
+docs/
+node_modules/
+dist/
+build/
+*.egg-info/
+.vercel/
+Dockerfile
+compose.yaml
