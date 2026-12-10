@@ -9,6 +9,7 @@ import shutil
 import time
 from typing import Optional
 
+import sentry_sdk
 import yaml
 from fastapi import FastAPI, File, HTTPException, Request, UploadFile
 from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse, PlainTextResponse
@@ -73,6 +74,19 @@ async def _lifespan(_app: FastAPI):
         ensure_swarm()
     yield
 
+
+def _init_error_reporting() -> None:
+    """Capture errors and traces when SENTRY_DSN is set. Unset is a no-op."""
+    dsn = (os.environ.get("SENTRY_DSN") or "").strip()
+    if not dsn:
+        return
+    sentry_sdk.init(
+        dsn=dsn,
+        traces_sample_rate=1.0,
+    )
+
+
+_init_error_reporting()
 
 app = FastAPI(title="Swarm", lifespan=_lifespan)
 app.mount("/static", StaticFiles(directory=FLOOR.parent), name="static")
