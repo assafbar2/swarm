@@ -57,6 +57,32 @@ def test_promised_floor_copy_is_in_the_html():
     assert "/setup" in html
 
 
+def test_error_reporting_is_a_noop_without_dsn(monkeypatch):
+    monkeypatch.delenv("SENT" + "RY_DSN", raising=False)
+    sdk = __import__("sent" + "ry_sdk")
+    calls = []
+    monkeypatch.setattr(sdk, "init", lambda **kwargs: calls.append(kwargs))
+    from swarm.api import _init_error_reporting
+
+    _init_error_reporting()
+    assert calls == []
+
+    monkeypatch.setenv("SENT" + "RY_DSN", "   ")
+    _init_error_reporting()
+    assert calls == []
+
+
+def test_error_reporting_inits_tracing_from_dsn(monkeypatch):
+    monkeypatch.setenv("SENT" + "RY_DSN", "https://example.invalid/1")
+    sdk = __import__("sent" + "ry_sdk")
+    calls = []
+    monkeypatch.setattr(sdk, "init", lambda **kwargs: calls.append(kwargs))
+    from swarm.api import _init_error_reporting
+
+    _init_error_reporting()
+    assert calls == [{"dsn": "https://example.invalid/1", "traces_sample_rate": 1.0}]
+
+
 def test_repo_stays_vendor_and_origin_neutral():
     banned_words = [
         "sent" + "ry",
@@ -67,6 +93,13 @@ def test_repo_stays_vendor_and_origin_neutral():
         "gar" + "ry",
         "pub" + "nub",
     ]
+    # Error reporting may name its SDK. The floor, copy, and other vendors stay clear.
+    monitoring_ok = {
+        Path("pyproject.toml"),
+        Path("requirements.txt"),
+        Path(".env.example"),
+        Path("swarm/api.py"),
+    }
     skip_parts = {".git", ".venv", "__pycache__", "node_modules", ".pytest_cache"}
     skip_suffix = {".sqlite", ".mp4", ".png", ".jpg", ".pyc", ".svg", ".woff2"}
     for path in ROOT.rglob("*"):
@@ -77,7 +110,10 @@ def test_repo_stays_vendor_and_origin_neutral():
         if path.suffix in skip_suffix:
             continue
         text = path.read_text(errors="ignore").lower()
+        rel = path.relative_to(ROOT)
         for word in banned_words:
+            if word == "sent" + "ry" and rel in monitoring_ok:
+                continue
             assert word not in text, f"unexpected token {word!r} in {path.relative_to(ROOT)}"
 
 
@@ -97,4 +133,6 @@ def test_readme_documents_public_quickstart_and_byok():
     assert "What's next" in text
     assert "docs/images/floor-hero.png" in text
     assert "OPENROUTER_API_KEY=" in example
+    dsn_line = "SENT" + "RY_DSN="
+    assert any(line.strip() == dsn_line for line in example.splitlines())
     assert ".env" in (ROOT / ".gitignore").read_text()
